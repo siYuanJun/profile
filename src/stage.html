@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUJO · CODE IS JUST THE BEGINNING</title>
+<meta name="description" content="AI Agent 工程师作品集：Skill 工程 / Harness 编排 / 应用落地三条能力轨、六个项目的 3D 交互舞台。">
+<meta name="theme-color" content="#0A0E14">
+<meta property="og:title" content="LUJO · CODE IS JUST THE BEGINNING">
+<meta property="og:description" content="三个方向，一张能力网：点节点看项目接在哪条轨、做到哪一步。">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0A0E14; --panel:rgba(11,17,25,.66); --line:rgba(0,229,255,.16);
+    --text:#E6EDF7; --dim:#8FA3B8; --hi:#00E5FF; --mag:#FF2D95; --vio:#A855F7;
+    --font:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{background:#06080C}
+  html,body{margin:0;min-height:100%;background:radial-gradient(circle at 58% 40%, #101B26 0%, #0A0E14 54%, #06080C 100%);color:var(--text);font-family:var(--font)}
+  body{height:100%;overflow:hidden}
+  #stage{position:fixed;inset:0;pointer-events:auto}
+  #scrollSpace{display:none}
+  .hud{position:fixed;inset:0;pointer-events:none}
+  .tl{position:absolute;left:4vw;top:6vh;max-width:36vw}
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+  h1{font-size:clamp(22px,2.4vw,34px);font-weight:600;margin:.6em 0 .3em;line-height:1.25}
+  .sub{font-size:14px;color:var(--dim);line-height:1.7}
+  .tr{position:absolute;right:3vw;top:5vh;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+  button{
+    font-family:var(--font);font-size:13px;color:var(--text);
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:9px 16px;cursor:pointer;backdrop-filter:blur(10px);transition:.18s;
+  }
+  button:hover{border-color:rgba(255,209,102,.5);color:#fff}
+  button.on{background:rgba(255,209,102,.16);border-color:rgba(255,209,102,.6)}
+  .card{
+    position:absolute;right:3vw;bottom:6vh;width:min(390px,34vw);
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:18px 20px;backdrop-filter:blur(14px);pointer-events:auto;
+  }
+  .card .k{font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+  .card .t{font-size:17px;font-weight:600;margin:8px 0 6px}
+  .card .b{font-size:13px;line-height:1.75;color:#C7D3E3}
+  .card ul{margin:10px 0 0;padding-left:16px;color:#C7D3E3;font-size:13px;line-height:1.8}
+  .step{
+    position:absolute;left:4vw;bottom:6vh;width:min(410px,36vw);
+    border-left:2px solid var(--hi);padding:2px 0 2px 16px;
+  }
+  .step .n{font-size:12px;color:var(--hi);letter-spacing:.14em}
+  .step .h{font-size:16px;font-weight:600;margin:6px 0 4px}
+  .step .p{font-size:13px;color:#C7D3E3;line-height:1.7}
+  .step .m{font-size:12px;color:var(--dim);line-height:1.6;margin-top:6px}
+  .hint{position:absolute;left:50%;bottom:2.2vh;transform:translateX(-50%);font-size:12px;color:var(--dim)}
+  .labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:13px;color:#DCE6F4;text-shadow:0 1px 8px rgba(0,0,0,.7);transition:opacity .2s}
+  .label.layer{font-size:16px;font-weight:600;letter-spacing:.04em;color:#fff}
+  .label.team{font-size:11px;color:#CDE0F2;opacity:.92}
+  .label.axis{font-size:11px;color:var(--dim);letter-spacing:.06em;opacity:.85}
+  .label .num{color:var(--hi);font-weight:600}
+  .label.station{font-size:13px;font-weight:600;letter-spacing:.04em;color:#F0F7FF;background:rgba(10,16,28,.78);border:1px solid rgba(148,163,184,.28);padding:3px 9px;border-radius:999px;backdrop-filter:blur(6px)}
+  .label.machine{font-size:11px;color:#DCE8F5;background:rgba(10,16,28,.65);padding:2px 6px;border-radius:6px;border:1px solid rgba(148,163,184,.18)}
+  .label.utility{font-size:11px;color:#94A3B8;background:rgba(10,16,28,.62);padding:2px 6px;border-radius:6px;border:1px dashed rgba(94,234,212,.28)}
+  .label.part{font-size:11px;color:#FFE599;background:rgba(12,18,30,.88);padding:2px 7px;border-radius:6px;border:1px solid rgba(255,209,102,.48);z-index:5}
+  .label.order{font-size:12px;font-weight:600;color:#0A0E14;background:#5EEAD4;padding:3px 10px;border-radius:999px;box-shadow:0 0 18px rgba(94,234,212,.55);text-shadow:none;z-index:6}
+  .view-nav{
+    position:fixed;top:2.4vh;left:50%;transform:translateX(-50%);
+    display:none;gap:4px;padding:4px;border-radius:999px;
+    background:rgba(12,18,30,.82);border:1px solid rgba(120,150,190,.24);
+    backdrop-filter:blur(12px);pointer-events:auto;z-index:30;
+  }
+  .view-nav a{
+    font-size:12.5px;font-weight:500;color:var(--dim);text-decoration:none;
+    padding:6px 15px;border-radius:999px;transition:.18s;white-space:nowrap;
+  }
+  .view-nav a:hover{color:#fff}
+  .view-nav a.active{background:rgba(94,234,212,.18);color:#5EEAD4;border:1px solid rgba(94,234,212,.45)}
+  .plate-bar{
+    position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);
+    display:none;align-items:center;gap:10px;
+    background:rgba(11,17,28,.86);border:1px solid rgba(94,234,212,.28);
+    border-radius:999px;padding:7px 16px;font-size:12px;color:#CBD5E1;
+    backdrop-filter:blur(12px);pointer-events:auto;cursor:pointer;z-index:28;
+    transition:.18s;white-space:nowrap;
+  }
+  .plate-bar:hover{border-color:rgba(94,234,212,.68);color:#fff}
+  .plate-bar .dot{width:7px;height:7px;border-radius:50%;background:#5EEAD4;box-shadow:0 0 8px #5EEAD4}
+  .plate-bar .chev{color:#5EEAD4;font-size:11px}
+  .plate-drawer{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(5,9,16,.72);backdrop-filter:blur(8px);z-index:60;pointer-events:auto;
+    padding:20px;
+  }
+  .plate-drawer.open{display:flex}
+  .plate-panel{
+    width:min(780px,94vw);max-height:80vh;display:flex;flex-direction:column;
+    background:#0D1523;border:1px solid rgba(94,234,212,.3);border-radius:16px;
+    overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6);
+  }
+  .plate-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 20px;border-bottom:1px solid rgba(120,150,190,.18);
+  }
+  .plate-head h2{margin:0;font-size:16px;font-weight:600;color:#F0F7FF}
+  .plate-head .meta{font-size:12px;color:#5EEAD4;margin-top:3px}
+  .plate-close{padding:5px 12px;font-size:12px;border-radius:8px}
+  .plate-body{overflow:auto;padding:10px 20px 18px}
+  .plate-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .plate-table th{position:sticky;top:0;background:#0D1523;text-align:left;color:var(--dim);font-weight:500;padding:8px 6px;border-bottom:1px solid rgba(120,150,190,.22)}
+  .plate-table td{padding:7px 6px;border-bottom:1px solid rgba(120,150,190,.1);color:#D5E0EE}
+  .plate-table td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#5EEAD4;font-size:12px}
+  .plate-table td.num{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#FFD166}
+  .station-rail{
+    position:fixed;left:50%;top:7.2vh;transform:translateX(-50%);display:none;gap:5px;flex-wrap:nowrap;
+    max-width:62vw;pointer-events:auto;z-index:26;
+  }
+  .station-pill{
+    font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap;
+    background:rgba(13,21,35,.78);border:1px solid rgba(120,150,190,.22);
+    color:var(--dim);cursor:pointer;transition:.18s;
+  }
+  .station-pill.done{color:#CBD5E1;border-color:rgba(94,234,212,.35)}
+  .station-pill.cur{background:rgba(94,234,212,.18);color:#5EEAD4;border-color:#5EEAD4}
+  .type-legend{
+    position:fixed;left:3vw;bottom:6.8vh;display:none;gap:6px;flex-wrap:wrap;
+    max-width:44vw;pointer-events:auto;z-index:25;
+  }
+  .type-chip{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#CBD5E1;
+    background:rgba(13,21,35,.78);border:1px solid rgba(120,150,190,.22);
+    border-radius:999px;padding:4px 10px;cursor:pointer;transition:.18s;
+  }
+  .type-chip.on{border-color:#5EEAD4;color:#5EEAD4;background:rgba(94,234,212,.14)}
+  .type-chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .io-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .io-box{background:rgba(8,14,24,.65);border:1px solid rgba(120,150,190,.18);border-radius:10px;padding:8px 10px}
+  .io-box .ik{font-size:10.5px;letter-spacing:.12em;color:var(--dim);margin-bottom:3px}
+  .io-box.in .ik{color:#38BDF8}
+  .io-box.out .ik{color:#5EEAD4}
+  .io-box .iv{font-size:12.5px;color:#E6EDF7;line-height:1.45}
+  .parts-list{margin-top:8px;max-height:150px;overflow:auto;padding-right:4px}
+  .parts-list .pt{font-size:11.5px;line-height:1.55;color:#B8C7D9;padding:3px 0;border-bottom:1px dashed rgba(120,150,190,.12)}
+  .parts-list .pt b{color:#FFD166;font-weight:500}
+  .parts-list .pt.sel{color:#fff;background:rgba(255,209,102,.12);padding:3px 6px;border-radius:6px}
+  .mobile-tip{
+    display:none;position:fixed;top:56px;left:50%;transform:translateX(-50%);
+    background:rgba(13,21,35,.92);border:1px solid rgba(251,191,36,.45);
+    color:#FDE68A;font-size:11.5px;padding:5px 12px;border-radius:999px;
+    z-index:40;white-space:nowrap;pointer-events:auto;
+  }
+  body.factory-mode .tl{left:2.8vw;top:3.0vh;max-width:29vw}
+  body.factory-mode .tl h1{font-size:clamp(20px,2.05vw,29px);margin:.35em 0 .25em;white-space:nowrap}
+  body.factory-mode .tl .sub{font-size:13px;line-height:1.55}
+  body.factory-mode .tr{top:2.4vh;right:2.4vw}
+  /* ===== profile-3d：悬浮导航 / 开场 / 技能图例 / 联系口 ===== */
+  .nav{
+    position:fixed;top:16px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:999px;
+    background:transparent;border:1px solid transparent;z-index:45;
+    pointer-events:auto;transition:background .38s,border-color .38s,box-shadow .38s,backdrop-filter .38s;
+  }
+  .nav.glass{
+    background:rgba(10,14,20,.62);border-color:rgba(0,229,255,.22);
+    box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(18px) saturate(150%);
+  }
+  .nav .brand{display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;margin-right:2px}
+  .nav .brand i{width:16px;height:16px;border:1px solid var(--hi);display:block;position:relative}
+  .nav .brand i:after{content:"";position:absolute;inset:4px;background:var(--hi);opacity:.75}
+  .nav .brand b{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--hi);font-weight:600}
+  .nav a{
+    font-size:12.5px;letter-spacing:.1em;color:#9FB2C6;text-decoration:none;
+    padding:7px 14px;border-radius:999px;transition:.2s;white-space:nowrap;
+  }
+  .nav a:hover{color:#fff;background:rgba(0,229,255,.10)}
+  .nav a.gh{border:1px solid rgba(0,229,255,.32);color:#CFEFF7;margin-left:2px}
+  .nav a.gh:hover{border-color:var(--hi);background:rgba(0,229,255,.14);color:#fff}
+
+  #hero{
+    position:fixed;left:6vw;top:50%;transform:translateY(-50%);
+    width:min(470px,34vw);pointer-events:none;z-index:35;transition:opacity .25s linear;
+  }
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;
+    letter-spacing:.16em;color:#7DE8FF;border:1px solid rgba(0,229,255,.38);padding:6px 12px;border-radius:2px;
+    background:rgba(0,229,255,.06);text-transform:uppercase}
+  .hero-badge em{width:6px;height:6px;background:var(--hi);border-radius:50%;box-shadow:0 0 10px var(--hi);font-style:normal;
+    animation:beat 2.2s ease-in-out infinite}
+  @keyframes beat{0%,100%{opacity:.35}50%{opacity:1}}
+  .hero-h1{font-size:clamp(28px,3.5vw,52px);line-height:1.08;letter-spacing:-.01em;margin:18px 0 14px;font-weight:700}
+  .hero-h1 .l1{color:#EAF4FF;display:block;text-shadow:0 0 34px rgba(0,229,255,.28)}
+  .hero-h1 .l2{display:block;background:linear-gradient(96deg,#00E5FF 0%,#7C6BFF 46%,#FF2D95 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(255,45,149,.22))}
+  .hero-sub{font-size:clamp(14px,1.25vw,19px);color:#C3D2E2;letter-spacing:.06em;font-weight:300;margin-bottom:12px}
+  .hero-desc{font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#7E92A8;margin:0 0 22px}
+  .hero-desc b{color:#5FD9F2;font-weight:400}
+  .hero-desc s{color:var(--mag);text-decoration:none}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;pointer-events:auto}
+  .hero-cta button{font-size:12.5px;letter-spacing:.08em;padding:10px 18px}
+  .hero-cta .main{background:rgba(0,229,255,.14);border-color:rgba(0,229,255,.55);color:#EAFBFF}
+  .hero-cta .main:hover{background:rgba(0,229,255,.24);border-color:var(--hi)}
+  .hero-tip{margin-top:18px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#5E728A}
+
+  .tl{top:96px;max-width:34vw;opacity:0;transition:opacity .3s}
+  .tl.show{opacity:1}
+  .tl h1{font-size:clamp(20px,2.05vw,30px);margin:.4em 0 .35em}
+  .tr{top:84px;right:3vw}
+  .tr button{font-size:12px;padding:7px 14px;letter-spacing:.04em}
+
+  .skl-panel{
+    position:relative;width:min(320px,31vw);margin-top:16px;z-index:26;pointer-events:auto;
+    padding-top:11px;border-top:1px solid rgba(120,150,190,.16);
+    transition:opacity .3s;
+  }
+  .skl-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .skl-head{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#7E92A8;text-transform:uppercase;margin-bottom:8px}
+  .skl-row{display:flex;align-items:center;gap:6px;font-size:11px;color:#C6D4E4;line-height:1.85}
+  .skl-row .dot{width:7px;height:7px;border-radius:50%;background:var(--hi);box-shadow:0 0 7px rgba(0,229,255,.7);flex:none}
+  .skl-row.lv2 .dot{background:transparent;border:1px solid #6E8298;box-shadow:none}
+  .skl-row .lv{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#6E8298}
+  .skl-row.lv1 .lv{color:#00E5FF}
+  .skl-note{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(120,150,190,.16);
+    font-size:10px;line-height:1.6;color:#61748A;font-family:var(--mono)}
+
+  .contact-dock{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;
+    display:flex;align-items:center;gap:10px;padding:7px 10px 7px 16px;border-radius:999px;
+    background:rgba(10,15,22,.66);border:1px solid rgba(0,229,255,.2);backdrop-filter:blur(14px);
+    pointer-events:auto;opacity:0;transition:opacity .3s,border-color .3s,box-shadow .3s;
+  }
+  .contact-dock.show{opacity:1}
+  .contact-dock.pulse{border-color:rgba(255,45,149,.8);box-shadow:0 0 0 3px rgba(255,45,149,.12),0 0 28px rgba(255,45,149,.35)}
+  .contact-dock .mail{font-family:var(--mono);font-size:12px;color:#BFD2E4;letter-spacing:.02em}
+  .contact-dock .sep{width:1px;height:16px;background:rgba(120,150,190,.28)}
+  .contact-dock button{font-size:11.5px;padding:6px 14px;border-color:rgba(0,229,255,.4);color:#DDF7FF}
+  .contact-dock button:hover{background:rgba(0,229,255,.16);border-color:var(--hi)}
+  .map-note{position:fixed;left:4vw;bottom:26px;font-family:var(--mono);font-size:10.5px;color:#4E6379;letter-spacing:.06em;opacity:0;transition:opacity .3s;max-width:36vw}
+  .map-note.show{opacity:1}
+  .map-note.hide{opacity:0}
+  .card.hide{opacity:0 !important;pointer-events:none}
+
+  .label.hub{font-size:15px;font-weight:600;letter-spacing:.04em;color:#fff}
+  .label.core{font-size:14px;font-weight:600;color:#FFE9A8;letter-spacing:.04em}
+  .label.proj{font-size:12.5px;color:#CBDCEC}
+  .label.two{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.18}
+  .label.two b{font-weight:600;color:#DCE9F6}
+  .label.two i{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:#7E92A8}
+
+  .card{bottom:18px;width:min(356px,29vw);max-height:58vh;overflow:auto;border-color:rgba(0,229,255,.18)}
+  .card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .badge{font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid}
+  .badge.ok{color:#3DDC97;border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.1)}
+  .badge.warn{color:#F2A65A;border-color:rgba(242,166,90,.45);background:rgba(242,166,90,.1)}
+  .badge.plan{color:#8B7CF6;border-color:rgba(139,124,246,.45);background:rgba(139,124,246,.1)}
+  .badge.none{color:#7E92A8;border-color:rgba(126,146,168,.4);background:rgba(126,146,168,.08)}
+  .badge.role{color:#9FC6DC;border-color:rgba(159,198,220,.3);background:transparent}
+  .card .lim{font-size:11.5px;color:#8B9CB0;margin-top:8px;line-height:1.6;border-left:2px solid rgba(242,166,90,.4);padding-left:8px}
+  .card a.go{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11.5px;color:#67E8F9;text-decoration:none;border-bottom:1px dashed rgba(103,232,249,.45);padding-bottom:1px}
+  .card a.go:hover{color:#fff;border-color:#fff}
+  .step{bottom:26px;width:min(392px,31vw);left:4vw}
+  .step.up{bottom:96px}
+
+  @media (max-height: 760px){
+    #hero{width:min(430px,34vw)}
+    .hero-h1{font-size:clamp(26px,3.2vw,44px);margin:14px 0 10px}
+    .hero-desc{display:none}
+    .skl-panel{margin-top:10px}
+    .skl-note{display:none}
+    .card{max-height:48vh}
+  }
+  @media (max-width: 1100px){
+    .skl-panel{display:none}
+  }
+
+  @media (max-width: 768px){
+    body.factory-mode .tl,.tl{left:14px;top:92px;max-width:92vw}
+    body.factory-mode .tl h1,.tl h1{font-size:20px;white-space:normal}
+    body.factory-mode .tl .sub,.tl .sub{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    body.factory-mode .tr,.tr{left:12px;right:12px;top:auto;bottom:56px;gap:6px;justify-content:center}
+    button{padding:7px 12px;font-size:12px}
+    .card{left:12px;right:12px;bottom:104px;width:auto;max-height:34vh;overflow:auto;padding:12px 14px}
+    .step{left:12px;right:12px;bottom:104px;width:auto}
+    .station-rail,.type-legend,.hint{display:none !important}
+    .plate-bar{bottom:12px;font-size:11px;padding:6px 12px}
+    .view-nav{top:10px}
+    .mobile-tip.show{display:block}
+  }
+</style>
+</head>
+<body>
+<div id="scrollSpace"></div>
+<div id="stage"></div>
+<div class="labels" id="labels"></div>
+<nav class="nav" id="nav">
+  <div class="brand"><i></i><b>LUJO</b></div>
+  <a href="#about" data-go="about">关于</a>
+  <a href="#projects" data-go="projects">项目</a>
+  <a href="#skills" data-go="skills">技能</a>
+  <a href="#contact" data-go="contact">联系</a>
+  <a href="#" class="gh" data-go="github" id="navGithub">GitHub</a>
+</nav>
+<div id="hero">
+  <div class="hero-badge"><em></em>SYSTEM ONLINE · AI AGENT ENGINEER</div>
+  <h1 class="hero-h1"><span class="l1">CODE IS JUST</span><span class="l2">THE BEGINNING</span></h1>
+  <div class="hero-sub">热爱不止于代码 · 全心投入 AI 探索之旅</div>
+  <p class="hero-desc"><b>&gt;</b> 专注 Skill 工程与 Harness 编排<br><s>&gt;</s> 把 AI 从「单次对话助手」推进为「可编排、可治理、可复用」的工程化生产力</p>
+  <div class="hero-cta">
+    <button class="main" id="heroEnter">进入 3D 舞台</button>
+    <button id="heroGh">GitHub 主页</button>
+  </div>
+  <div class="hero-tip">拖拽可旋转主体 · 向下滚动 / 空格展开能力网</div>
+</div>
+<div class="hud">
+  <div class="view-nav" id="viewNav"></div>
+  <div class="mobile-tip" id="mobileTip">建议横屏或宽屏浏览完整 3D 工厂 · 点机器可拆解</div>
+  <div class="tl">
+    <div class="eyebrow" id="eyebrow">3D STAGE</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="sub"></div>
+    <aside class="skl-panel" id="sklPanel">
+      <div class="skl-head">技能属性 · 节点层级</div>
+      <div class="skl-grid" id="sklRows"></div>
+      <div class="skl-note" id="sklNote"></div>
+    </aside>
+  </div>
+  <div class="tr">
+    <button id="btnXray" style="display:none">透视</button>
+    <button id="btnExplode">拆解</button>
+    <button id="btnPlay">播放流程</button>
+    <button id="btnReset">复位</button>
+  </div>
+  <div class="card" id="card">
+    <div class="k">结构</div>
+    <div class="t">点一个节点看细节</div>
+    <div class="b">拖拽旋转，滚轮缩放。点节点查看职责；有流程时点「播放流程」。</div>
+  </div>
+  <div class="step" id="step" style="display:none">
+    <div class="n" id="stepN"></div>
+    <div class="h" id="stepH"></div>
+    <div class="p" id="stepP"></div>
+    <div class="m" id="stepM"></div>
+  </div>
+  <div class="station-rail" id="stationRail"></div>
+  <div class="type-legend" id="typeLegend"></div>
+  <div class="plate-bar" id="plateBar" role="button" tabindex="0"></div>
+  <div class="hint" id="hintBar"></div>
+  <div class="contact-dock" id="contactDock">
+    <span class="mail" id="dockMail"></span>
+    <span class="sep"></span>
+    <button id="dockMailBtn">发送邮件</button>
+  </div>
+  <div class="map-note" id="mapNote">拖拽旋转 · 滚轮缩放 · 双击复位 · 上滚 / Home 回到开场</div>
+</div>
+<div class="plate-drawer" id="plateDrawer">
+  <div class="plate-panel">
+    <div class="plate-head">
+      <div>
+        <h2>工厂工程清单</h2>
+        <div class="meta" id="plateMeta"></div>
+      </div>
+      <button class="plate-close" id="plateClose">关闭</button>
+    </div>
+    <div class="plate-body">
+      <table class="plate-table">
+        <thead><tr><th>仓名</th><th>职能名</th><th style="text-align:right">技能数</th></tr></thead>
+        <tbody id="plateRows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"__THREE_IMPORT__"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const SPEC = __SPEC_JSON__;
+const MACHINE_BLUEPRINTS = __MACHINE_BLUEPRINTS__;
+const FORM = SPEC.form || {};
+const ARCH = FORM.archetype || 'tower';
+
+const stageEl = document.getElementById('stage');
+const labelBox = document.getElementById('labels');
+const cardEl = document.getElementById('card');
+const stepEl = document.getElementById('step');
+const stepN = document.getElementById('stepN');
+const stepH = document.getElementById('stepH');
+const stepP = document.getElementById('stepP');
+const stepM = document.getElementById('stepM');
+const btnXray = document.getElementById('btnXray');
+const btnExplode = document.getElementById('btnExplode');
+const btnPlay = document.getElementById('btnPlay');
+const btnReset = document.getElementById('btnReset');
+const viewNav = document.getElementById('viewNav');
+const plateBar = document.getElementById('plateBar');
+const plateDrawer = document.getElementById('plateDrawer');
+const plateMeta = document.getElementById('plateMeta');
+const plateRows = document.getElementById('plateRows');
+const plateClose = document.getElementById('plateClose');
+const stationRail = document.getElementById('stationRail');
+const typeLegend = document.getElementById('typeLegend');
+const hintBar = document.getElementById('hintBar');
+const mobileTip = document.getElementById('mobileTip');
+const navEl = document.getElementById('nav');
+const heroEl = document.getElementById('hero');
+const tlEl = document.querySelector('.tl');
+const sklPanel = document.getElementById('sklPanel');
+const sklRows = document.getElementById('sklRows');
+const sklNote = document.getElementById('sklNote');
+const contactDock = document.getElementById('contactDock');
+const dockMail = document.getElementById('dockMail');
+const dockMailBtn = document.getElementById('dockMailBtn');
+const mapNote = document.getElementById('mapNote');
+const navGithub = document.getElementById('navGithub');
+
+const scene = new THREE.Scene();
+scene.background = null;
+scene.fog = new THREE.FogExp2(0x0A0E14, 0.011);
+
+const camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 0.1, 500);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stageEl.appendChild(renderer.domElement);
+
+const HI = new THREE.Color(0x00E5FF);
+const PALETTE = ['#00E5FF','#FF2D95','#A855F7','#3DDC97','#F2A65A','#FF8FA3','#6EE7F9'];
+const GAP = 2.35, THICK = 0.2;
+
+const camHome = {theta:0.88, phi:1.02, radius:22, tx:0, ty:-0.1, tz:0};
+const cam = {...camHome};
+const camTarget = {...camHome};
+const STAGE_CAM = {
+  theta:.60, phi:.93, radius:25, ty:.3, tx:-3.0,
+  heroTheta:.74, heroPhi:1.00, heroRadius:25, heroTy:1.4, heroTx:-2.0
+};
+function applyCam(){
+  const r = cam.radius, sp = Math.sin(cam.phi);
+  const tx = cam.tx || 0, ty = cam.ty || 0, tz = cam.tz || 0;
+  camera.position.set(tx + r*sp*Math.sin(cam.theta), r*Math.cos(cam.phi), tz + r*sp*Math.cos(cam.theta));
+  camera.lookAt(tx, ty, tz);
+}
+function setCamera(cfg){
+  Object.assign(camHome, {tx:0, tz:0}, cfg);
+  Object.assign(cam, camHome);
+  Object.assign(camTarget, camHome);
+  applyCam();
+}
+applyCam();
+
+scene.add(new THREE.HemisphereLight(0x9FB6D6, 0x0B1220, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 1.35);
+key.position.set(6, 12, 8);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6FA8FF, 0.6);
+rim.position.set(-8, 6, -10);
+scene.add(rim);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(1, 96),
+  new THREE.MeshStandardMaterial({color:0x0E1728, roughness:.9, metalness:.05, transparent:true, opacity:.92})
+);
+floor.rotation.x = -Math.PI/2;
+floor.scale.setScalar(20);
+scene.add(floor);
+const grid = new THREE.GridHelper(2, 80, 0x1B2A44, 0x142033);
+grid.scale.setScalar(10);
+grid.material.transparent = true;
+grid.material.opacity = .5;
+scene.add(grid);
+function setFloor(y, size=20){
+  floor.position.y = y;
+  floor.scale.setScalar(size);
+  grid.position.y = y + .02;
+  grid.scale.setScalar(size/2);
+}
+setFloor(-7.3, 22);
+
+const nodes = [];
+const nodeMap = new Map();
+const pickables = [];
+const edges = [];
+const explodeGroups = [];
+const labelItems = [];
+let selected = null;
+let exploded = false;
+let explodeCamera = null;
+let playing = false;
+let activeStep = -1;
+let flowStart = 0;
+let flowElapsed = 0;
+const flow = Array.isArray(SPEC.flow) ? SPEC.flow : [];
+const stepDur = Math.max(300, Number(FORM.stepMs || SPEC.stepMs || 900));
+
+function esc(v){
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function colorOf(v, i=0){
+  return new THREE.Color(v || PALETTE[i % PALETTE.length]);
+}
+function makeLabel(node){
+  if (!node.labelText) return;
+  const el = document.createElement('div');
+  el.className = node.labelClass + (node.labelSub ? ' two' : '');
+  if (node.labelSub) el.innerHTML = `<b>${esc(node.labelText)}</b><i>${esc(node.labelSub)}</i>`;
+  else el.textContent = node.labelText;
+  if (node.labelColor) el.style.color = node.labelColor;
+  labelBox.appendChild(el);
+  const w = Math.max(42, Math.min(240, Math.max(node.labelText.length * 13, (node.labelSub || '').length * 7 + 20) + 24));
+  const h = node.labelSub ? 30 : (node.labelClass.includes('layer') ? 26 : (node.labelClass.includes('axis') ? 16 : 18));
+  labelItems.push({
+    el, priority: node.labelPriority, w, h,
+    get: () => {
+      const v = node.labelPos.clone();
+      node.object.localToWorld(v);
+      return v;
+    }
+  });
+}
+function registerNode(object, data, opts={}){
+  if (!data || !data.id) throw new Error('节点缺 id');
+  const node = {
+    id: data.id,
+    object,
+    data,
+    kind: data.kind || opts.kind || 'node',
+    parentGroup: opts.parentGroup || object,
+    hostId: opts.hostId || null,
+    groupName: opts.groupName || '',
+    anchor: opts.anchor ? opts.anchor.clone() : new THREE.Vector3(0, .5, 0),
+    labelPos: opts.labelPos ? opts.labelPos.clone() : new THREE.Vector3(0, .7, 0),
+    labelClass: opts.labelClass || 'label',
+    labelPriority: opts.priority ?? 2,
+    labelText: opts.labelText ?? data.name ?? '',
+    labelSub: opts.labelSub ?? data.sub ?? '',
+    labelColor: opts.labelColor || data.color || '',
+    highlight: false,
+    glowMats: [],
+    pickables: opts.pickables || [object],
+  };
+  node.pickables.forEach(p => {
+    p.userData.nodeId = data.id;
+    pickables.push(p);
+  });
+  node.glowMats = node.pickables
+    .map(p => p.material)
+    .filter(m => m && m.emissive);
+  node.glowMats.forEach(m => {
+    m.userData.baseEmissive = m.emissiveIntensity;
+    m.userData.hiEmissive = Math.max(m.emissiveIntensity, .68);
+  });
+  if (nodeMap.has(data.id)) console.warn('节点 id 重复：', data.id);
+  nodes.push(node);
+  nodeMap.set(data.id, node);
+  makeLabel(node);
+  return node;
+}
+function addStaticLabel(text, position, opts={}){
+  if (!text) return;
+  const el = document.createElement('div');
+  el.className = opts.className || 'label axis';
+  el.textContent = text;
+  if (opts.color) el.style.color = opts.color;
+  labelBox.appendChild(el);
+  const pos = position.clone ? position.clone() : new THREE.Vector3(position.x || 0, position.y || 0, position.z || 0);
+  labelItems.push({
+    el, priority: opts.priority ?? 1,
+    w: Math.max(30, text.length * 12 + 16), h: 16,
+    get: () => pos.clone(), static: true
+  });
+}
+function addEdge(from, to, opts={}){
+  if (!from || !to) return;
+  const mat = new THREE.LineBasicMaterial({
+    color: new THREE.Color(opts.color || 0x4A6A8A),
+    transparent: true,
+    opacity: opts.opacity ?? .42
+  });
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), mat);
+  scene.add(line);
+  edges.push({from, to, line});
+}
+function updateEdges(){
+  edges.forEach(e => {
+    const a = nodeMap.get(e.from), b = nodeMap.get(e.to);
+    if (!a || !b || a.object.visible === false || b.object.visible === false) { e.line.visible = false; return; }
+    e.line.visible = true;
+    const pa = a.anchor.clone(); a.object.localToWorld(pa);
+    const pb = b.anchor.clone(); b.object.localToWorld(pb);
+    e.line.geometry.setFromPoints([pa, pb]);
+  });
+}
+function registerExplodeGroup(object, getTarget){
+  if (!object) return;
+  explodeGroups.push({object, base: object.position.clone(), target: object.position.clone(), getTarget});
+}
+function setExplode(on){
+  exploded = on;
+  btnExplode.classList.toggle('on', on);
+  btnExplode.textContent = on ? '合拢' : '拆解';
+  explodeGroups.forEach(g => { g.target = on ? g.getTarget() : g.base.clone(); });
+  if (explodeCamera) Object.assign(camTarget, on ? explodeCamera.on : explodeCamera.off);
+  if (!playing && activeStep >= 0 && activeStep < flow.length) {
+    const p = flowPoint(flow[activeStep].at);
+    dot.position.copy(p); dotLight.position.copy(p);
+  }
+}
+function flowPoint(at){
+  const n = nodeMap.get(at);
+  if (!n) return new THREE.Vector3(0, 0, 0);
+  const v = n.anchor.clone();
+  n.object.localToWorld(v);
+  return v;
+}
+
+const dot = new THREE.Mesh(
+  new THREE.SphereGeometry(.2, 24, 24),
+  new THREE.MeshBasicMaterial({color:HI})
+);
+const halo = new THREE.Mesh(
+  new THREE.SphereGeometry(.46, 24, 24),
+  new THREE.MeshBasicMaterial({color:HI, transparent:true, opacity:.22, depthWrite:false})
+);
+dot.add(halo);
+dot.visible = false;
+scene.add(dot);
+const dotLight = new THREE.PointLight(HI, 1.4, 7);
+scene.add(dotLight);
+
+let factoryRT = null;
+function clearHighlights(){
+  nodes.forEach(n => { n.highlight = false; });
+}
+function defaultCard(){
+  if (factoryRT) {
+    cardEl.innerHTML = factoryRT.mode === 'overview'
+      ? '<div class="k">全厂总览 · 8 工位 · 30 台机器</div><div class="t">点任意机器拆解内部结构</div><div class="b">拖拽旋转，滚轮缩放，双击复位。点右上「透视」可穿透外壳直视传动链；点机器看零件职责与吃/吐契约。</div>'
+      : '<div class="k">订单旅程 · 需求到交付</div><div class="t">一份需求单如何穿过 8 个工位</div><div class="b">可随时拖拽自由观摩，点任意机器局部拆解看零件职责；点「暂停 / 继续 / 重播」掌控节奏。</div>';
+    return;
+  }
+  cardEl.innerHTML = '<div class="k">能力网 · 三条轨</div><div class="t">点方向节点，再点项目节点</div><div class="b">青色是 Skill 工程，品红是 Harness 编排，紫色是应用落地；项目挂在它所属的轨上，琥珀色是三条轨合流的那条主线。</div>';
+}
+const STATUS_CLASS = {'已实现':'ok','已接入未使用':'warn','仅有方案':'plan','未实现':'none'};
+function statusBadge(s){
+  if (!s) return '';
+  return `<span class="badge ${STATUS_CLASS[s] || 'none'}">${esc(s)}</span>`;
+}
+function showNode(node, partIdx){
+  if (!node) return;
+  selected = node;
+  clearHighlights();
+  node.highlight = true;
+  if (factoryRT && factoryRT.handleSelectNode(node, partIdx)) return;
+  const d = node.data;
+  const kindName = ({layer:'层', stage:'阶段', device:'装置', team:'团队', node:'项目', hub:'方向', core:'主线', cell:'单元', marker:'时间点', position:'工位', machine:'机器', utility:'公共设施'})[node.kind] || '节点';
+  const host = node.groupName ? ` · ${esc(node.groupName)}` : '';
+  let html = `<div class="k">${kindName}${host}</div><div class="t">${esc(d.name)}</div>`;
+  const summary = d.summary || d.duty || d.detail || '';
+  if (summary) html += `<div class="b">${esc(summary)}</div>`;
+  const chips = [];
+  if (d.role) chips.push(`<span class="badge role">${esc(d.role)}</span>`);
+  if (d.status) chips.push(statusBadge(d.status));
+  if (chips.length) html += `<div class="row">${chips.join('')}</div>`;
+  if (node.kind === 'team' && d.people != null) html += `<div class="b">${esc(d.people)} 人${d.duty ? ' · ' + esc(d.duty) : ''}</div>`;
+  const list = d.items || d.roles;
+  if (Array.isArray(list) && list.length) html += `<ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (d.extent) html += `<div class="lim">${esc(d.extent)}</div>`;
+  if (d.product) html += `<div class="b">产物：${esc(d.product)}</div>`;
+  if (d.url) html += `<a class="go" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">打开仓库 ↗</a>`;
+  cardEl.innerHTML = html;
+}
+function setStep(i){
+  if (i === activeStep) return;
+  activeStep = i;
+  if (i < 0 || i >= flow.length) {
+    stepEl.style.display = 'none';
+    clearHighlights();
+    mapNote.classList.remove('hide');
+    cardEl.classList.remove('hide');
+    defaultCard();
+    return;
+  }
+  const f = flow[i];
+  stepEl.style.display = 'block';
+  mapNote.classList.add('hide');
+  cardEl.classList.add('hide');
+  stepN.textContent = `第 ${i + 1} / ${flow.length} 步`;
+  stepH.textContent = f.title || f.text || '';
+  stepP.textContent = f.detail || '';
+  stepM.textContent = f.product ? `产物：${f.product}` : '';
+  stepM.style.display = f.product ? 'block' : 'none';
+  clearHighlights();
+  const node = nodeMap.get(f.at);
+  if (node) node.highlight = true;
+  if (factoryRT) {
+    factoryRT.onStepChange(i, f);
+    return;
+  }
+  cardEl.innerHTML = `<div class="k">当前步骤</div><div class="t">${esc(f.title || '')}</div><div class="b">${esc(f.detail || '')}</div>`;
+}
+function startPlay(){
+  if (flow.length < 2) return;
+  if (factoryRT) {
+    const total = factoryRT.totalJourneyMs();
+    if (flowElapsed >= total || factoryRT.journeyFinished) {
+      flowElapsed = 0;
+      factoryRT.resetForReplay();
+    }
+    factoryRT.userControlledCam = false;
+    flowStart = performance.now() - flowElapsed;
+    playing = true;
+    btnPlay.classList.add('on');
+    btnPlay.textContent = '暂停';
+    return;
+  }
+  if (flowElapsed >= flow.length * stepDur) flowElapsed = 0;
+  flowStart = performance.now() - flowElapsed;
+  playing = true;
+  dot.visible = true;
+  btnPlay.classList.add('on');
+  btnPlay.textContent = '暂停';
+}
+function pausePlay(){
+  if (!playing) return;
+  flowElapsed = performance.now() - flowStart;
+  playing = false;
+  btnPlay.classList.remove('on');
+  btnPlay.textContent = '继续';
+}
+function togglePlay(){
+  if (playing) pausePlay();
+  else startPlay();
+}
+
+function makeDeviceMesh(d, j){
+  const color = colorOf(d.color, j);
+  const geo = d.shape === 'box' ? new THREE.BoxGeometry(.5, .5, .5)
+    : d.shape === 'octa' ? new THREE.OctahedronGeometry(.36)
+    : d.shape === 'ring' ? new THREE.TorusGeometry(.3, .1, 12, 32)
+    : j % 3 === 0 ? new THREE.BoxGeometry(.5, .5, .5)
+    : j % 3 === 1 ? new THREE.OctahedronGeometry(.36)
+    : new THREE.TorusGeometry(.3, .1, 12, 32);
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color, roughness:.3, metalness:.4, transparent:true, opacity:.55,
+    emissive:color, emissiveIntensity:.5
+  }));
+}
+function makeTeamMesh(t, j){
+  const color = colorOf(t.color, j);
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(.46, .34, .46),
+    new THREE.MeshStandardMaterial({
+      color, roughness:.45, metalness:.25,
+      emissive:color, emissiveIntensity:.22
+    })
+  );
+  mesh.scale.setScalar(Math.min(1.2, .72 + (t.people || 1) * .045));
+  return mesh;
+}
+function attachChildren(items, kind, parentKey, parentNodes, parentGroups, fallbackId, radiusFor){
+  const groups = new Map();
+  (items || []).forEach(it => {
+    const pid = it[parentKey] || it.layer || it.stage || fallbackId;
+    if (!groups.has(pid)) groups.set(pid, []);
+    groups.get(pid).push(it);
+  });
+  groups.forEach((list, pid) => {
+    const parentNode = parentNodes.get(pid);
+    const parentGroup = parentGroups.get(pid);
+    if (!parentNode || !parentGroup) return;
+    list.forEach((it, idx) => {
+      const fullRing = list.length >= 5;
+      const span = fullRing ? Math.PI * 2 : Math.min(2.3, .72 + list.length * .38);
+      const angle = list.length === 1
+        ? 0
+        : fullRing
+        ? (idx / list.length) * Math.PI * 2 + (kind === 'team' ? .25 : 0)
+        : -span / 2 + (idx / (list.length - 1)) * span;
+      const r = radiusFor(parentNode);
+      const obj = kind === 'team' ? makeTeamMesh(it, idx) : makeDeviceMesh(it, idx);
+      obj.position.set(Math.cos(angle) * r, kind === 'team' ? .2 : .3, Math.sin(angle) * r);
+      if (it.detached) obj.position.set(1.9, 1.0, 2.5);
+      parentGroup.add(obj);
+      registerNode(obj, {...it, kind}, {
+        pickables:[obj],
+        anchor:new THREE.Vector3(0, .32, 0),
+        labelPos:new THREE.Vector3(0, .32, 0),
+        priority: kind === 'team' ? 1 : 2,
+        labelClass: kind === 'team' ? 'label team' : 'label',
+        labelText: kind === 'team' ? `${it.name} ${it.people ?? ''}` : it.name,
+        hostId: pid,
+        groupName: parentNode.data.name,
+        parentGroup
+      });
+      if (it.detached) addEdge(pid, it.id, {color:0x6B7C93, opacity:.22});
+    });
+  });
+}
+
+function buildTower(spec){
+  const layers = spec.layers || [];
+  if (layers.length < 2) throw new Error('tower 形态至少需要 2 层');
+  const n = layers.length;
+  const layerNodes = new Map(), layerGroups = new Map();
+  layers.forEach((layer, i) => {
+    const radius = Math.max(2.2, 4.7 - i * .62);
+    const baseY = -GAP * (n - 1) / 2 + i * GAP;
+    const color = colorOf(layer.color, i);
+    const group = new THREE.Group();
+    group.position.set(0, baseY, 0);
+    scene.add(group);
+
+    const plateMat = new THREE.MeshStandardMaterial({
+      color, roughness:.55, metalness:.15, transparent:true, opacity:.92,
+      emissive:color, emissiveIntensity:.14
+    });
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, THICK, 96), plateMat);
+    group.add(plate);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius + .02, .035, 8, 128),
+      new THREE.MeshBasicMaterial({color, transparent:true, opacity:.55})
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = THICK / 2;
+    group.add(ring);
+    const light = new THREE.PointLight(color, .8, radius * 2.2);
+    light.position.y = THICK / 2 + .4;
+    group.add(light);
+
+    if (i === 0 && (layer.items || []).length >= 6) {
+      const k = Math.min(layer.items.length, 12);
+      for (let j = 0; j < k; j++) {
+        const a = (j / k) * Math.PI * 2;
+        const m = new THREE.Mesh(
+          new THREE.BoxGeometry(.1, .8, .1),
+          new THREE.MeshStandardMaterial({color, emissive:color, emissiveIntensity:.35, roughness:.6})
+        );
+        m.position.set(Math.cos(a) * (radius - .85), THICK / 2 + .4, Math.sin(a) * (radius - .85));
+        group.add(m);
+      }
+    }
+
+    const node = registerNode(group, {...layer, kind:'layer'}, {
+      pickables:[plate],
+      anchor:new THREE.Vector3(0, THICK / 2 + .5, 0),
+      labelPos:new THREE.Vector3(0, THICK / 2 + .28, radius * .99),
+      priority:3,
+      labelClass:'label layer',
+      parentGroup:group
+    });
+    node.layoutRadius = radius;
+    layerNodes.set(layer.id, node);
+    layerGroups.set(layer.id, group);
+    registerExplodeGroup(group, () => new THREE.Vector3(
+      0,
+      baseY * 1.58 + (i - (n - 1) / 2) * .36,
+      0
+    ));
+  });
+
+  const fallback = layers[layers.length - 1].id;
+  attachChildren(spec.devices, 'device', 'layer', layerNodes, layerGroups, fallback, node => Math.min(node.layoutRadius * .6, 2.1));
+  attachChildren(spec.teams, 'team', 'layer', layerNodes, layerGroups, fallback, node => Math.min(node.layoutRadius * .46, 1.9));
+  if (Array.isArray(spec.edges) && spec.edges.length) {
+    spec.edges.forEach(e => addEdge(e.from, e.to, e));
+  }
+
+  setFloor(-7.3, 22);
+  const homeRadius = Math.max(23.2, 19 + n * .8);
+  setCamera({theta:.88, phi:1.02, radius:homeRadius, ty:.15});
+  explodeCamera = {
+    off: {theta:.88, phi:1.02, radius:homeRadius, ty:.15},
+    on: {theta:.88, phi:1.02, radius:Math.max(28.6, 24 + n * .8), ty:.85}
+  };
+}
+
+function buildPipeline(spec){
+  const stages = spec.stages || [];
+  if (stages.length < 2) throw new Error('pipeline 形态至少需要 2 个阶段');
+  const n = stages.length;
+  const spacing = n > 6 ? 3.6 : 4.15;
+  const stageNodes = new Map(), stageGroups = new Map();
+  stages.forEach((stage, i) => {
+    const center = (n - 1) / 2;
+    const x = (i - center) * spacing;
+    const z = Math.sin(i * 1.05) * 1.35;
+    const color = colorOf(stage.color, i);
+    const group = new THREE.Group();
+    group.position.set(x, 0, z);
+    scene.add(group);
+
+    const baseMat = new THREE.MeshStandardMaterial({
+      color, roughness:.5, metalness:.2, emissive:color, emissiveIntensity:.14
+    });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, .18, 2.0), baseMat);
+    group.add(base);
+    const gateMat = new THREE.MeshStandardMaterial({
+      color, roughness:.28, metalness:.5, transparent:true, opacity:.78,
+      emissive:color, emissiveIntensity:.36
+    });
+    const gate = new THREE.Mesh(new THREE.TorusGeometry(1.02, .075, 10, 64), gateMat);
+    gate.position.y = 1.28;
+    gate.rotation.y = Math.PI / 2;
+    group.add(gate);
+    const light = new THREE.PointLight(color, .55, 6);
+    light.position.y = 1.2;
+    group.add(light);
+
+    const node = registerNode(group, {...stage, kind:'stage'}, {
+      pickables:[base, gate],
+      anchor:new THREE.Vector3(0, 1.55, 0),
+      labelPos:new THREE.Vector3(0, 2.05, 0),
+      priority:3,
+      labelClass:'label layer',
+      parentGroup:group
+    });
+    node.layoutRadius = 1.8;
+    stageNodes.set(stage.id, node);
+    stageGroups.set(stage.id, group);
+    registerExplodeGroup(group, () => new THREE.Vector3(
+      x * 1.28,
+      .18,
+      z * 1.18 + (i % 2 ? .7 : -.7)
+    ));
+  });
+
+  const fallback = stages[stages.length - 1].id;
+  attachChildren(spec.devices, 'device', 'stage', stageNodes, stageGroups, fallback, () => 1.7);
+  attachChildren(spec.teams, 'team', 'stage', stageNodes, stageGroups, fallback, () => 1.55);
+
+  if (Array.isArray(spec.edges) && spec.edges.length) {
+    spec.edges.forEach(e => addEdge(e.from, e.to, e));
+  } else {
+    for (let i = 1; i < stages.length; i++) addEdge(stages[i - 1].id, stages[i].id, {color:0x5B8DEF, opacity:.45});
+  }
+
+  const width = (n - 1) * spacing + 8;
+  setFloor(-2.4, Math.max(22, width * .8));
+  setCamera({theta:.9, phi:1.02, radius:Math.max(20, width * .95)});
+}
+
+function buildNetwork(spec){
+  const items = spec.nodes || [];
+  if (items.length < 2) throw new Error('network 形态至少需要 2 个节点');
+  const n = items.length;
+  const radius = Math.max(5, Math.min(9, 2 + n * .55));
+  const networkGroups = new Map();
+  items.forEach((nd, i) => {
+    let p;
+    if (nd.position) {
+      p = new THREE.Vector3(nd.position.x || 0, nd.position.y || 0, nd.position.z || 0);
+    } else {
+      const phi = Math.acos(1 - 2 * (i + .5) / n);
+      const theta = i * 2.399963;
+      p = new THREE.Vector3(
+        radius * Math.sin(phi) * Math.cos(theta),
+        radius * Math.cos(phi) * .7,
+        radius * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+    const kind = nd.kind === 'hub' ? 'hub' : (nd.kind === 'core' ? 'core' : 'node');
+    const isHub = kind === 'hub', isCore = kind === 'core';
+    const r = Number(nd.size || (isCore ? 1.05 : isHub ? .82 : .58));
+    const color = colorOf(nd.color, i);
+    const group = new THREE.Group();
+    group.position.copy(p);
+    scene.add(group);
+    const core = new THREE.Mesh(
+      isCore ? new THREE.OctahedronGeometry(r, 0) : new THREE.IcosahedronGeometry(r, isHub ? 2 : 1),
+      new THREE.MeshStandardMaterial({
+        color, roughness:.28, metalness:.38,
+        emissive:color, emissiveIntensity: isHub || isCore ? .62 : .34
+      })
+    );
+    group.add(core);
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(r * 1.55, 24, 16),
+      new THREE.MeshStandardMaterial({
+        color, transparent:true, opacity: isHub || isCore ? .13 : .07,
+        emissive:color, emissiveIntensity:.5, depthWrite:false
+      })
+    );
+    group.add(glow);
+    let ring = null;
+    if (isHub || isCore) {
+      ring = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 1.72, .012 + r * .012, 8, 72),
+        new THREE.MeshBasicMaterial({color, transparent:true, opacity: isCore ? .8 : .55})
+      );
+      ring.rotation.x = Math.PI / 2.35;
+      ring.rotation.z = .4;
+      group.add(ring);
+    }
+    const node = registerNode(group, {...nd, kind}, {
+      pickables: ring ? [core, ring] : [core],
+      anchor:new THREE.Vector3(0, r + .18, 0),
+      labelPos:new THREE.Vector3(0, r + .62, 0),
+      priority: isHub || isCore ? 4 : 2,
+      labelClass: isCore ? 'label core' : (isHub ? 'label hub' : 'label proj'),
+      parentGroup:group
+    });
+    node.spin = isHub || isCore ? (isCore ? -.16 : .1) : 0;
+    node.labelEl = labelItems.length ? labelItems[labelItems.length - 1].el : null;
+    networkGroups.set(nd.id, group);
+    registerExplodeGroup(group, () => {
+      const base = group.position.clone();
+      const out = base.clone().setY(0).normalize().multiplyScalar(2.4);
+      return new THREE.Vector3(base.x + out.x, base.y * 1.22 + .55, base.z + out.z);
+    });
+  });
+
+  if (Array.isArray(spec.edges) && spec.edges.length) {
+    spec.edges.forEach(e => addEdge(e.from, e.to, {opacity:.42, ...e}));
+  } else {
+    for (let i = 1; i < items.length; i++) addEdge(items[i - 1].id, items[i].id, {color:0x6B7C93, opacity:.4});
+  }
+
+  setFloor(-6.8, 26);
+  const home = {
+    theta:.60, phi:.93, radius:25, ty:.3, tx:-3.0,
+    heroTheta:.74, heroPhi:1.00, heroRadius:25, heroTy:1.4, heroTx:-2.0
+  };
+  Object.assign(STAGE_CAM, home);
+  setCamera({theta:home.theta, phi:home.phi, radius:home.radius, ty:home.ty, tx:home.tx});
+  explodeCamera = {
+    off: {theta:home.theta, phi:home.phi, radius:home.radius, ty:home.ty, tx:home.tx},
+    on: {theta:home.theta, phi:.88, radius:home.radius * 1.34, ty:.9, tx:home.tx}
+  };
+}
+
+function buildMatrix(spec){
+  const m = spec.matrix || {};
+  const xs = m.xLabels || [];
+  const ys = m.yLabels || [];
+  const cells = m.cells || [];
+  if (!xs.length || !ys.length || !cells.length) throw new Error('matrix 形态需要 matrix.xLabels、yLabels 与 cells');
+  const sx = 2.8, sz = 2.8;
+  const x0 = -(xs.length - 1) * sx / 2;
+  const z0 = -(ys.length - 1) * sz / 2;
+  const matrixGroups = new Map();
+
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry((xs.length - 1) * sx + 3.2, .08, (ys.length - 1) * sz + 3.2),
+    new THREE.MeshStandardMaterial({color:0x0D1829, roughness:.85, metalness:.1, transparent:true, opacity:.88})
+  );
+  board.position.set(0, -.18, 0);
+  scene.add(board);
+
+  const gridPts = [];
+  for (let i = 0; i < xs.length; i++) {
+    const x = x0 + i * sx;
+    gridPts.push(new THREE.Vector3(x - 1.35, -.12, z0 - 1.35), new THREE.Vector3(x - 1.35, -.12, z0 + (ys.length - 1) * sz + 1.35));
+    gridPts.push(new THREE.Vector3(x + 1.35, -.12, z0 - 1.35), new THREE.Vector3(x + 1.35, -.12, z0 + (ys.length - 1) * sz + 1.35));
+  }
+  for (let j = 0; j < ys.length; j++) {
+    const z = z0 + j * sz;
+    gridPts.push(new THREE.Vector3(x0 - 1.35, -.12, z - 1.35), new THREE.Vector3(x0 + (xs.length - 1) * sx + 1.35, -.12, z - 1.35));
+    gridPts.push(new THREE.Vector3(x0 - 1.35, -.12, z + 1.35), new THREE.Vector3(x0 + (xs.length - 1) * sx + 1.35, -.12, z + 1.35));
+  }
+  const gridLines = new THREE.LineSegments(
+    new THREE.BufferGeometry().setFromPoints(gridPts),
+    new THREE.LineBasicMaterial({color:0x2A405E, transparent:true, opacity:.6})
+  );
+  scene.add(gridLines);
+
+  const axisMat = new THREE.MeshStandardMaterial({color:0x5A7A9A, emissive:0x1B304A, roughness:.6});
+  const xAxis = new THREE.Mesh(new THREE.BoxGeometry((xs.length - 1) * sx + 4.0, .045, .07), axisMat);
+  xAxis.position.set(0, .02, z0 - 1.55);
+  scene.add(xAxis);
+  const yAxis = new THREE.Mesh(new THREE.BoxGeometry(.07, .045, (ys.length - 1) * sz + 4.0), axisMat);
+  yAxis.position.set(x0 - 1.55, .02, 0);
+  scene.add(yAxis);
+
+  cells.forEach((c, i) => {
+    const xi = typeof c.x === 'number' ? c.x : xs.indexOf(c.x);
+    const yi = typeof c.y === 'number' ? c.y : ys.indexOf(c.y);
+    if (xi < 0 || yi < 0) return;
+    const x = x0 + xi * sx;
+    const z = z0 + yi * sz;
+    const color = colorOf(c.color, i);
+    const group = new THREE.Group();
+    group.position.set(x, 0, z);
+    scene.add(group);
+    const cell = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, .24, 2.2),
+      new THREE.MeshStandardMaterial({
+        color, roughness:.42, metalness:.2, emissive:color, emissiveIntensity:.2
+      })
+    );
+    group.add(cell);
+    const halo = new THREE.Mesh(
+      new THREE.BoxGeometry(2.28, .02, 2.28),
+      new THREE.MeshBasicMaterial({color, transparent:true, opacity:.35})
+    );
+    halo.position.y = .14;
+    group.add(halo);
+    registerNode(group, {...c, kind:'cell'}, {
+      pickables:[cell],
+      anchor:new THREE.Vector3(0, .42, 0),
+      labelPos:new THREE.Vector3(0, .55, 0),
+      priority:2,
+      parentGroup:group
+    });
+    matrixGroups.set(c.id, group);
+    registerExplodeGroup(group, () => new THREE.Vector3(x * 1.05, .85, z * 1.05));
+  });
+
+  xs.forEach((label, i) => addStaticLabel(label, new THREE.Vector3(x0 + i * sx, .12, z0 - 1.95), {className:'label axis', priority:4}));
+  ys.forEach((label, i) => addStaticLabel(label, new THREE.Vector3(x0 - 2.0, .12, z0 + i * sz), {className:'label axis', priority:4}));
+  if (m.xTitle) addStaticLabel(m.xTitle, new THREE.Vector3(x0 + (xs.length - 1) * sx / 2, .12, z0 - 2.7), {className:'label axis', priority:4});
+  if (m.yTitle) addStaticLabel(m.yTitle, new THREE.Vector3(x0 - 2.7, .12, z0 + (ys.length - 1) * sz / 2), {className:'label axis', priority:4});
+
+  setFloor(-2.6, Math.max(18, (Math.max(xs.length, ys.length) + 2) * 3.0));
+  setCamera({theta:.9, phi:.62, radius:Math.max(20, (Math.max(xs.length, ys.length) + 2) * 3.2)});
+}
+
+function buildTimeline(spec){
+  const raw = (spec.timeline && spec.timeline.nodes) || spec.nodes || [];
+  if (raw.length < 2) throw new Error('timeline 形态至少需要 2 个时间点');
+  const items = raw.slice();
+  if (items.every(x => typeof x.order === 'number')) items.sort((a, b) => a.order - b.order);
+  else if (items.every(x => typeof x.time === 'number')) items.sort((a, b) => a.time - b.time);
+  const n = items.length;
+  const spacing = Math.max(2.8, Math.min(4.4, 24 / Math.max(1, n - 1)));
+  const x0 = -(n - 1) * spacing / 2;
+  const railMat = new THREE.MeshStandardMaterial({color:0x3A5778, emissive:0x16263D, roughness:.55, metalness:.2});
+  const rail = new THREE.Mesh(new THREE.BoxGeometry((n + 1) * spacing, .045, .07), railMat);
+  rail.position.set(0, .02, 0);
+  scene.add(rail);
+  const tickMat = new THREE.MeshStandardMaterial({color:0x4A6A8A, emissive:0x1B304A, roughness:.6});
+
+  items.forEach((item, i) => {
+    const x = x0 + i * spacing;
+    const z = (i % 2 ? .7 : -.7);
+    const color = colorOf(item.color, i);
+    const group = new THREE.Group();
+    group.position.set(x, 0, z);
+    scene.add(group);
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(.05, .16, .32), tickMat);
+    tick.position.set(x, .1, 0);
+    scene.add(tick);
+    const mat = new THREE.MeshStandardMaterial({
+      color, roughness:.35, metalness:.35, emissive:color, emissiveIntensity:.3
+    });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1.35, 12), mat);
+    pole.position.y = .68;
+    group.add(pole);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(.28, 24, 16), mat);
+    orb.position.y = 1.45;
+    group.add(orb);
+    registerNode(group, {...item, kind:'marker'}, {
+      pickables:[pole, orb],
+      anchor:new THREE.Vector3(0, 1.58, 0),
+      labelPos:new THREE.Vector3(0, 1.92, 0),
+      priority:2,
+      labelText: `${item.time != null ? item.time + ' · ' : ''}${item.name}`,
+      parentGroup:group
+    });
+    registerExplodeGroup(group, () => new THREE.Vector3(x * 1.18, .2, z + (i % 2 ? .8 : -.8)));
+  });
+
+  if (Array.isArray(spec.edges) && spec.edges.length) {
+    spec.edges.forEach(e => addEdge(e.from, e.to, {color:0x5B8DEF, opacity:.4, ...e}));
+  } else {
+    for (let i = 1; i < items.length; i++) addEdge(items[i - 1].id, items[i].id, {color:0x5B8DEF, opacity:.35});
+  }
+
+  if (spec.timeline && spec.timeline.unit) {
+    addStaticLabel(spec.timeline.unit, new THREE.Vector3(x0 - spacing, .12, 0), {className:'label axis'});
+  }
+  const width = (n - 1) * spacing + 6;
+  setFloor(-2.5, Math.max(18, width * .7));
+  setCamera({theta:.9, phi:.95, radius:Math.max(16, width * .9)});
+}
+
+function buildCustom(spec){
+  const code = FORM.customScene;
+  if (!code || typeof code !== 'string') throw new Error('custom 形态需要 form.customScene');
+  const api = {
+    THREE, scene, camera, renderer, labelBox,
+    addNode(o){
+      const p = o.position || {};
+      const group = new THREE.Group();
+      group.position.set(p.x || 0, p.y || 0, p.z || 0);
+      scene.add(group);
+      const color = colorOf(o.color, 0);
+      const geo = o.geometry === 'sphere'
+        ? new THREE.SphereGeometry(o.size?.r || .45, 24, 16)
+        : o.geometry === 'cylinder'
+        ? new THREE.CylinderGeometry(o.size?.r || .4, o.size?.r || .4, o.size?.h || .8, 32)
+        : new THREE.BoxGeometry(o.size?.x || .6, o.size?.y || .6, o.size?.z || .6);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+        color, roughness:.38, metalness:.22, emissive:color, emissiveIntensity:.28
+      }));
+      mesh.userData.nodeId = o.id;
+      group.add(mesh);
+      registerNode(group, {id:o.id, name:o.name, kind:o.kind || 'node', summary:o.summary, duty:o.duty, items:o.items, roles:o.roles, people:o.people}, {
+        pickables:[mesh],
+        anchor:new THREE.Vector3(0, o.anchorY ?? .5, 0),
+        labelPos:new THREE.Vector3(0, o.labelY ?? .72, 0),
+        priority:o.priority ?? 2,
+        labelClass:o.labelClass || 'label',
+        labelText:o.labelText,
+        parentGroup:group
+      });
+      return {group, mesh};
+    },
+    addEdge,
+    addStaticLabel,
+    setCamera,
+    setFloor,
+    registerExplodeGroup,
+    nodeMap
+  };
+  new Function('STAGE', 'SPEC', code)(api, spec);
+}
+
+const TYPE_ALIAS = {
+  press:'press','冲压':'press','冲压机':'press',
+  assembly:'assembly','装配':'assembly','装配机':'assembly',
+  inspect:'inspect','检测':'inspect','检测台':'inspect',
+  sort:'sort','分拣':'sort','分拣线':'sort',
+  control:'control','控制':'control','控制台':'control',
+  pack:'pack','包装':'pack','包装线':'pack'
+};
+function normMType(t){
+  const k = String(t || '').trim();
+  return TYPE_ALIAS[k.toLowerCase()] || TYPE_ALIAS[k] || 'press';
+}
+function makePartGeo(g){
+  if (g[0] === 'cyl') return new THREE.CylinderGeometry(g[1], g[2], g[3], g[4] || 16);
+  if (g[0] === 'torus') return new THREE.TorusGeometry(g[1], g[2], g[3] || 10, g[4] || 20);
+  return new THREE.BoxGeometry(g[1], g[2], g[3]);
+}
+
+function buildMachineFactory(spec){
+  const positions = spec.positions || [];
+  const rawMachines = spec.machines || [];
+  const rawUtilities = spec.utilities || [];
+  if (!positions.length || !rawMachines.length) throw new Error('machine-factory 形态需要 positions 与 machines');
+
+  const mode = spec.viewMode === 'overview' ? 'overview' : 'journey';
+  const viewsCfg = spec.views || {};
+  const viewCfg = viewsCfg[mode] || {};
+  const stationSpacing = Number(viewCfg.stationSpacing || viewsCfg.stationSpacing || 6.2);
+  const nPos = positions.length;
+  const xMin = -(nPos - 1) * stationSpacing / 2;
+  const xMax = (nPos - 1) * stationSpacing / 2;
+  const entryX = xMin - 4.2;
+  const exitX = xMax + 4.2;
+
+  scene.fog = new THREE.FogExp2(0x080D16, 0.0062);
+
+  // Industrial floor & blueprint grid
+  floor.visible = false;
+  grid.visible = false;
+  const floorW = (nPos + 2) * stationSpacing + 14;
+  const floorD = 32;
+  const facFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(floorW, floorD),
+    new THREE.MeshStandardMaterial({color:0x09101C, roughness:.92, metalness:.08})
+  );
+  facFloor.rotation.x = -Math.PI / 2;
+  facFloor.position.set(0, -0.02, -2.5);
+  scene.add(facFloor);
+
+  const facGrid = new THREE.GridHelper(Math.max(floorW, floorD), 48, 0x1A2942, 0x101A2B);
+  facGrid.position.set(0, 0.005, -2.5);
+  facGrid.material.transparent = true;
+  facGrid.material.opacity = .55;
+  scene.add(facGrid);
+
+  // 8 Station decks + glowing perimeter rims (instanced for low draw calls)
+  // Dark machined deck sits ON TOP of slightly wider glowing trim slab -> crisp industrial border!
+  const deckGeo = new THREE.BoxGeometry(stationSpacing - 0.72, 0.16, 7.56);
+  const deckMat = new THREE.MeshStandardMaterial({color:0xffffff, roughness:.62, metalness:.38});
+  const deckInst = new THREE.InstancedMesh(deckGeo, deckMat, nPos);
+  const trimGeo = new THREE.BoxGeometry(stationSpacing - 0.54, 0.08, 7.74);
+  const trimMat = new THREE.MeshBasicMaterial({color:0xffffff});
+  const trimInst = new THREE.InstancedMesh(trimGeo, trimMat, nPos);
+  const dummy = new THREE.Object3D();
+  const tmpCol = new THREE.Color();
+  const posInfo = new Map();
+
+  positions.forEach((p, idx) => {
+    const x = xMin + idx * stationSpacing;
+    const col = colorOf(p.color, idx);
+    posInfo.set(p.id, {idx, x, data:p, color:col});
+
+    dummy.position.set(x, 0.11, 0);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    deckInst.setMatrixAt(idx, dummy.matrix);
+    deckInst.setColorAt(idx, new THREE.Color(0x131F34));
+
+    dummy.position.set(x, 0.055, 0);
+    dummy.updateMatrix();
+    trimInst.setMatrixAt(idx, dummy.matrix);
+    trimInst.setColorAt(idx, mode === 'journey' ? col.clone().multiplyScalar(0.24) : col.clone().multiplyScalar(0.92));
+
+    const anchorGrp = new THREE.Group();
+    anchorGrp.position.set(x, 0.2, 0);
+    scene.add(anchorGrp);
+    registerNode(anchorGrp, {...p, kind:'position'}, {
+      pickables: [],
+      anchor: new THREE.Vector3(0, 1.0, 0),
+      labelPos: new THREE.Vector3(0, 0.35, 4.35),
+      priority: 4,
+      labelClass: 'label station',
+      labelText: `${String(p.order || idx + 1).padStart(2, '0')} · ${p.name}`,
+      labelColor: '#' + col.getHexString(),
+      parentGroup: anchorGrp
+    });
+  });
+  deckInst.instanceMatrix.needsUpdate = true;
+  if (deckInst.instanceColor) deckInst.instanceColor.needsUpdate = true;
+  trimInst.instanceMatrix.needsUpdate = true;
+  if (trimInst.instanceColor) trimInst.instanceColor.needsUpdate = true;
+  scene.add(deckInst);
+  scene.add(trimInst);
+
+  // Main central conveyor belt + rails + entry/exit portals
+  const beltLen = exitX - entryX + 2.2;
+  const beltBed = new THREE.Mesh(
+    new THREE.BoxGeometry(beltLen, 0.26, 1.32),
+    new THREE.MeshStandardMaterial({color:0x152033, roughness:.55, metalness:.5})
+  );
+  beltBed.position.set(0, 0.26, 0);
+  scene.add(beltBed);
+
+  const beltSurf = new THREE.Mesh(
+    new THREE.BoxGeometry(beltLen - 0.1, 0.05, 1.02),
+    new THREE.MeshStandardMaterial({color:0x0C1320, roughness:.82, metalness:.15})
+  );
+  beltSurf.position.set(0, 0.415, 0);
+  scene.add(beltSurf);
+
+  const railMat = new THREE.MeshBasicMaterial({color:0x5EEAD4, transparent:true, opacity:.75});
+  const railGeo = new THREE.BoxGeometry(beltLen, 0.04, 0.06);
+  const railF = new THREE.Mesh(railGeo, railMat);
+  railF.position.set(0, 0.43, 0.56);
+  const railB = new THREE.Mesh(railGeo, railMat);
+  railB.position.set(0, 0.43, -0.56);
+  scene.add(railF, railB);
+
+  // Animated conveyor belt ticks (1 InstancedMesh)
+  const tickCount = 44;
+  const tickInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.14, 0.025, 0.86),
+    new THREE.MeshBasicMaterial({color:0x38BDF8, transparent:true, opacity:.55}),
+    tickCount
+  );
+  scene.add(tickInst);
+
+  // Entry & Exit Gates
+  const gateGeo = new THREE.TorusGeometry(1.15, 0.075, 10, 32, Math.PI);
+  const entryGate = new THREE.Mesh(gateGeo, new THREE.MeshBasicMaterial({color:0x38BDF8}));
+  entryGate.rotation.y = Math.PI / 2;
+  entryGate.position.set(entryX, 0.4, 0);
+  scene.add(entryGate);
+  const exitGate = new THREE.Mesh(gateGeo, new THREE.MeshBasicMaterial({color:0x5EEAD4}));
+  exitGate.rotation.y = Math.PI / 2;
+  exitGate.position.set(exitX, 0.4, 0);
+  scene.add(exitGate);
+  addStaticLabel('需求入口 · 想法进厂', new THREE.Vector3(entryX, 2.05, 0), {className:'label station', color:'#38BDF8', priority:4});
+  addStaticLabel('成品出厂 · 交付物', new THREE.Vector3(exitX, 2.05, 0), {className:'label station', color:'#5EEAD4', priority:4});
+
+  // Auxiliary Utility Line (rear track, outside production line)
+  const utilZ = -8.6;
+  const utilDeck = new THREE.Mesh(
+    new THREE.BoxGeometry(Math.max(36, (nPos - 1) * stationSpacing - 2), 0.14, 3.6),
+    new THREE.MeshStandardMaterial({color:0x0E1626, roughness:.78, metalness:.25})
+  );
+  utilDeck.position.set(0, 0.07, utilZ);
+  scene.add(utilDeck);
+
+  // Power/Water supply conduits from utility bus to main stations
+  const conduitPts = [];
+  const busZ = -5.6;
+  conduitPts.push(new THREE.Vector3(xMin, 0.08, busZ), new THREE.Vector3(xMax, 0.08, busZ));
+  positions.forEach((p, idx) => {
+    const sx = xMin + idx * stationSpacing;
+    conduitPts.push(new THREE.Vector3(sx, 0.08, busZ), new THREE.Vector3(sx, 0.08, -3.85));
+  });
+  const utilSpan = Math.min(34, (nPos - 1) * stationSpacing - 4);
+  rawUtilities.forEach((u, idx) => {
+    const ux = rawUtilities.length === 1 ? 0 : -utilSpan / 2 + (idx / (rawUtilities.length - 1)) * utilSpan;
+    conduitPts.push(new THREE.Vector3(ux, 0.08, utilZ + 1.8), new THREE.Vector3(ux, 0.08, busZ));
+  });
+  const conduitLines = new THREE.LineSegments(
+    new THREE.BufferGeometry().setFromPoints(conduitPts),
+    new THREE.LineBasicMaterial({color:0x2DD4BF, transparent:true, opacity: mode === 'overview' ? .32 : .10})
+  );
+  scene.add(conduitLines);
+  if (mode === 'overview') {
+    addStaticLabel('公共设施辅线 · 供水供电（不进产线）', new THREE.Vector3(0, 0.3, utilZ - 2.35), {className:'label utility', color:'#5EEAD4', priority:3});
+  }
+
+  // Layout 30 main machines + 6 utility machines
+  const byPos = new Map();
+  rawMachines.forEach(m => {
+    if (!byPos.has(m.position)) byPos.set(m.position, []);
+    byPos.get(m.position).push(m);
+  });
+
+  const allMachines = [];
+  const machineById = new Map();
+  const spurPositions = [];
+
+  positions.forEach((p, posIdx) => {
+    const list = byPos.get(p.id) || [];
+    const info = posInfo.get(p.id);
+    const col = info.color;
+    const count = list.length;
+    list.forEach((m, j) => {
+      let lx = 0, lz = 0, yaw = 0;
+      if (count === 4) {
+        lx = (j % 2 === 0 ? -1.38 : 1.38);
+        lz = (j < 2 ? -2.28 : 2.28);
+        yaw = j < 2 ? 0 : Math.PI;
+      } else if (count === 3) {
+        if (j < 2) { lx = (j === 0 ? -1.38 : 1.38); lz = -2.28; yaw = 0; }
+        else { lx = 0; lz = 2.28; yaw = Math.PI; }
+      } else {
+        lx = count === 1 ? 0 : (j - (count - 1) / 2) * 2.5;
+        lz = -2.28;
+        yaw = 0;
+      }
+      const wx = info.x + lx;
+      const wz = lz;
+      spurPositions.push({x: wx, z: wz > 0 ? 1.1 : -1.1});
+      const mtype = normMType(m.machineType || m.type);
+      const bp = MACHINE_BLUEPRINTS[mtype] || MACHINE_BLUEPRINTS.press;
+      const scale = Number(m.scale || 0.88);
+      const entry = {
+        id: m.id,
+        data: m,
+        type: mtype,
+        bp,
+        isUtility: false,
+        posId: p.id,
+        posIdx,
+        posName: p.name,
+        basePos: new THREE.Vector3(wx, 0.16, wz),
+        yaw,
+        scale,
+        color: m.color ? new THREE.Color(m.color) : col.clone(),
+        lit: mode === 'overview' ? 1.0 : 0.12,
+        litTarget: mode === 'overview' ? 1.0 : 0.12,
+        activeBoost: 0,
+        localExplode: 0,
+        localExplodeTarget: 0,
+        phaseOffset: posIdx * 1.13 + j * 1.77,
+        instIdx: 0,
+        node: null
+      };
+      allMachines.push(entry);
+      machineById.set(m.id, entry);
+    });
+  });
+
+  rawUtilities.forEach((u, idx) => {
+    const ux = rawUtilities.length === 1 ? 0 : -utilSpan / 2 + (idx / (rawUtilities.length - 1)) * utilSpan;
+    const mtype = normMType(u.machineType || u.type);
+    const bp = MACHINE_BLUEPRINTS[mtype] || MACHINE_BLUEPRINTS.sort;
+    const entry = {
+      id: u.id,
+      data: u,
+      type: mtype,
+      bp,
+      isUtility: true,
+      posId: 'utility',
+      posIdx: -1,
+      posName: '公共设施',
+      basePos: new THREE.Vector3(ux, 0.14, utilZ),
+      yaw: 0,
+      scale: Number(u.scale || 0.84),
+      color: new THREE.Color('#2DD4BF'),
+      lit: mode === 'overview' ? 0.72 : 0.07,
+      litTarget: mode === 'overview' ? 0.72 : 0.07,
+      activeBoost: 0,
+      localExplode: 0,
+      localExplodeTarget: 0,
+      phaseOffset: 20 + idx * 1.41,
+      instIdx: 0,
+      node: null
+    };
+    allMachines.push(entry);
+    machineById.set(u.id, entry);
+  });
+
+  // Spur transfer pads connecting each main machine to conveyor (1 InstancedMesh)
+  if (spurPositions.length) {
+    const spurInst = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.46, 0.05, 0.92),
+      new THREE.MeshStandardMaterial({color:0x1E2D45, roughness:.6, metalness:.4}),
+      spurPositions.length
+    );
+    spurPositions.forEach((sp, i) => {
+      dummy.position.set(sp.x, 0.20, sp.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      spurInst.setMatrixAt(i, dummy.matrix);
+    });
+    spurInst.instanceMatrix.needsUpdate = true;
+    scene.add(spurInst);
+  }
+
+  // Register lightweight anchor nodes for labels & flow.at resolution
+  allMachines.forEach(m => {
+    const anchorGrp = new THREE.Group();
+    anchorGrp.position.copy(m.basePos);
+    scene.add(anchorGrp);
+    m.anchorGrp = anchorGrp;
+    const showLabel = true;  // 公共设施在订单旅程视图也显示名称，否则一排机器没有标题
+    m.node = registerNode(anchorGrp, {...m.data, kind: m.isUtility ? 'utility' : 'machine'}, {
+      pickables: [],
+      anchor: new THREE.Vector3(0, 1.35 * m.scale, 0),
+      labelPos: new THREE.Vector3(0, 2.25 * m.scale, 0),
+      priority: m.isUtility ? 1 : (mode === 'overview' ? 2 : 1),
+      labelClass: m.isUtility ? 'label utility' : 'label machine',
+      labelText: showLabel ? m.data.name : '',
+      labelColor: m.isUtility ? '#94A3B8' : '#E2ECF8',
+      groupName: m.posName,
+      parentGroup: anchorGrp
+    });
+  });
+
+  // Shared materials across ALL 6 machine archetypes (6 materials total!)
+  const sharedMats = {
+    chassis: new THREE.MeshStandardMaterial({color:0xffffff, roughness:.58, metalness:.42}),
+    metal:   new THREE.MeshStandardMaterial({color:0xffffff, roughness:.32, metalness:.72}),
+    belt:    new THREE.MeshStandardMaterial({color:0xffffff, roughness:.82, metalness:.10}),
+    core:    new THREE.MeshStandardMaterial({color:0xffffff, roughness:.28, metalness:.58, emissive:0x38BDF8, emissiveIntensity:.18}),
+    shell:   new THREE.MeshStandardMaterial({color:0xffffff, roughness:.18, metalness:.18, transparent:true, opacity:.56, depthWrite:false}),
+    lamp:    new THREE.MeshBasicMaterial({color:0xffffff})
+  };
+
+  // Build InstancedMesh pools per (machineType, partSlot)
+  const byType = new Map();
+  allMachines.forEach(m => {
+    if (!byType.has(m.type)) byType.set(m.type, []);
+    const arr = byType.get(m.type);
+    m.instIdx = arr.length;
+    arr.push(m);
+  });
+
+  const pools = new Map();
+  byType.forEach((list, type) => {
+    const bp = MACHINE_BLUEPRINTS[type] || MACHINE_BLUEPRINTS.press;
+    const partMeshes = bp.parts.map((part, partIdx) => {
+      const geo = makePartGeo(part.geo);
+      const mat = sharedMats[part.role] || sharedMats.metal;
+      const im = new THREE.InstancedMesh(geo, mat, list.length);
+      im.frustumCulled = false;
+      im.userData.factoryPool = {type, partIdx, list};
+      for (let i = 0; i < list.length; i++) {
+        im.setMatrixAt(i, new THREE.Matrix4());
+        im.setColorAt(i, new THREE.Color(0x223348));
+      }
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      scene.add(im);
+      pickables.push(im);
+      return {part, partIdx, mesh: im, list};
+    });
+    pools.set(type, partMeshes);
+  });
+
+  // Active spotlight following selected / current step machine
+  const activeLight = new THREE.PointLight(0x5EEAD4, 0, 9);
+  activeLight.position.set(entryX, 3.2, 0);
+  scene.add(activeLight);
+
+  // Morphing Order Workpiece (Journey mode: 9 distinct 3D artifact silhouettes)
+  const wpGroup = new THREE.Group();
+  wpGroup.visible = mode === 'journey';
+  wpGroup.position.set(entryX, 0.82, 0);
+  scene.add(wpGroup);
+
+  const wpMatGlow = new THREE.MeshStandardMaterial({color:0x5EEAD4, emissive:0x5EEAD4, emissiveIntensity:.65, roughness:.22, metalness:.3});
+  const wpMatCore = new THREE.MeshStandardMaterial({color:0xFFD166, emissive:0xFFD166, emissiveIntensity:.55, roughness:.25, metalness:.4});
+  const wpMatBlue = new THREE.MeshStandardMaterial({color:0x38BDF8, emissive:0x38BDF8, emissiveIntensity:.55, roughness:.25, metalness:.35});
+  const wpMatViolet = new THREE.MeshStandardMaterial({color:0xA78BFA, emissive:0xA78BFA, emissiveIntensity:.6, roughness:.25, metalness:.45});
+  const wpMatGreen = new THREE.MeshStandardMaterial({color:0x34D399, emissive:0x34D399, emissiveIntensity:.65, roughness:.2, metalness:.4});
+
+  function makeWpForm(idx){
+    const g = new THREE.Group();
+    if (idx === 0) { // 想法: glowing blank order card
+      const card = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.88), wpMatBlue);
+      g.add(card);
+    } else if (idx === 1) { // 需求稿: structured folio stack
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 0.92), wpMatBlue));
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.08, 0.62), wpMatGlow);
+      top.position.y = 0.12; g.add(top);
+    } else if (idx === 2) { // 契约: precision hexagonal contract prism
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.36, 6), wpMatBlue));
+    } else if (idx === 3) { // 任务单: stepped card tray
+      for (let k = 0; k < 3; k++) {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.56), k === 1 ? wpMatCore : wpMatViolet);
+        c.position.set((k - 1) * 0.28, 0.16, 0); g.add(c);
+      }
+    } else if (idx === 4) { // 代码: interlocking octahedron + code cube core
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), wpMatViolet));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.05, 8, 24), wpMatGlow);
+      ring.rotation.x = Math.PI / 2; g.add(ring);
+    } else if (idx === 5) { // 证据包: sealed amber-emerald dossier
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.44, 0.62), wpMatCore));
+      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.48, 16), wpMatGreen);
+      g.add(seal);
+    } else if (idx === 6) { // 镜像: container pod cylinder
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.68, 20), wpMatCore));
+      const haloR = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.045, 8, 24), wpMatBlue);
+      haloR.rotation.x = Math.PI / 2; haloR.position.y = 0.2; g.add(haloR);
+    } else if (idx === 7) { // 验收单: emerald certified prism + ring
+      g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.44, 0), wpMatGreen));
+      const haloR = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.05, 8, 24), wpMatGlow);
+      haloR.rotation.x = Math.PI / 2; g.add(haloR);
+    } else { // 交付物: finished glowing monolith + dual rings
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.62), wpMatGlow));
+      const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.05, 8, 28), wpMatCore);
+      r1.rotation.x = Math.PI / 2; g.add(r1);
+    }
+    g.visible = idx === 0;
+    wpGroup.add(g);
+    return g;
+  }
+  const wpForms = Array.from({length: 9}, (_, i) => makeWpForm(i));
+  const wpStages = ['想法', '需求稿', '契约', '任务单', '代码', '证据包', '镜像', '验收单', '交付物'];
+
+  const orderBadgeEl = document.createElement('div');
+  orderBadgeEl.className = 'label order';
+  orderBadgeEl.textContent = '需求单 · 想法';
+  orderBadgeEl.style.opacity = 0;
+  labelBox.appendChild(orderBadgeEl);
+
+  // Floating part labels for locally exploded machine
+  const partLabelPool = [];
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement('div');
+    el.className = 'label part';
+    el.style.opacity = 0;
+    labelBox.appendChild(el);
+    partLabelPool.push(el);
+  }
+
+  // Register global explode support
+  explodeGroups.push({
+    object: { position: { lerp(){} } },
+    base: new THREE.Vector3(),
+    target: new THREE.Vector3(),
+    getTarget: () => new THREE.Vector3()
+  });
+
+  // Setup HUD controls specific to machine-factory
+  document.body.classList.add('factory-mode');
+  btnXray.style.display = 'inline-block';
+  hintBar.style.display = 'none';
+  if (innerWidth <= 768) mobileTip.classList.add('show');
+
+  // View Switcher (top fixed)
+  const navLinks = viewsCfg.navLinks || [
+    {label: '订单旅程', href: './index.html', mode: 'journey'},
+    {label: '全厂总览', href: './overview.html', mode: 'overview'}
+  ];
+  viewNav.innerHTML = navLinks.map(l =>
+    `<a href="${esc(l.href)}" class="${l.mode === mode ? 'active' : ''}">${esc(l.label)}</a>`
+  ).join('');
+  viewNav.style.display = 'flex';
+
+  // Bottom Nameplate. Drawer only when the spec asks for it.
+  if (spec.plate) {
+    const pl = spec.plate;
+    const summaryText = `${pl.repoCount} 个工程 · ${pl.skillCount} 个技能 · ${pl.positionCount || nPos} 个工位`;
+    const withDrawer = pl.drawer !== false;
+    plateBar.innerHTML = withDrawer
+      ? `<span class="dot"></span><span>${esc(summaryText)}</span><span class="chev">清单 ▾</span>`
+      : `<span class="dot"></span><span>${esc(summaryText)}</span>`;
+    plateBar.style.display = 'inline-flex';
+    plateMeta.textContent = summaryText;
+    if (!withDrawer) {
+      plateBar.style.cursor = 'default';
+      plateBar.removeAttribute('role');
+      plateBar.removeAttribute('tabindex');
+      if (plateDrawer) plateDrawer.style.display = 'none';
+      if (plateRows) plateRows.innerHTML = '';
+      if (plateClose) plateClose.onclick = null;
+    } else {
+      const rows = pl.repos || [];
+      plateRows.innerHTML = rows.map(r =>
+        `<tr><td class="mono">${esc(r.name)}</td><td>${esc(r.role)}</td><td class="num">${r.skills == null ? '—' : esc(r.skills)}</td></tr>`
+      ).join('');
+      const toggleDrawer = open => plateDrawer.classList.toggle('open', open);
+      plateBar.onclick = () => toggleDrawer(true);
+      plateBar.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') toggleDrawer(true); };
+      plateClose.onclick = () => toggleDrawer(false);
+      plateDrawer.onclick = e => { if (e.target === plateDrawer) toggleDrawer(false); };
+    }
+  }
+
+  // Station Progress Rail (Journey mode)
+  const stationPills = [];
+  if (mode === 'journey') {
+    stationRail.style.display = 'flex';
+    positions.forEach((p, idx) => {
+      const pill = document.createElement('button');
+      pill.className = 'station-pill';
+      pill.textContent = `${String(p.order || idx + 1).padStart(2, '0')} ${p.name}`;
+      pill.onclick = () => {
+        const targetStep = flow.findIndex(f => {
+          const mm = machineById.get(f.at);
+          return mm && mm.posIdx === idx;
+        });
+        if (targetStep >= 0) {
+          factoryRT.jumpToStep(targetStep);
+        }
+      };
+      stationRail.appendChild(pill);
+      stationPills.push(pill);
+    });
+  }
+
+  // Machine Type Legend Chips (Overview mode)
+  let filterType = null;
+  if (mode === 'overview') {
+    typeLegend.style.display = 'flex';
+    const orderTypes = ['press', 'assembly', 'inspect', 'sort', 'control', 'pack'];
+    orderTypes.forEach(tk => {
+      const bp = MACHINE_BLUEPRINTS[tk];
+      if (!bp) return;
+      const chip = document.createElement('button');
+      chip.className = 'type-chip';
+      chip.innerHTML = `<i style="background:${bp.defaultColor}"></i>${esc(bp.label)}`;
+      chip.onclick = () => {
+        filterType = filterType === tk ? null : tk;
+        Array.from(typeLegend.children).forEach((el, i) => {
+          el.classList.toggle('on', orderTypes[i] === filterType);
+        });
+      };
+      typeLegend.appendChild(chip);
+    });
+  }
+
+  // Camera presets (adjust radius gently for 16:10 / narrow aspect so all 8 stations stay framed)
+  const aspectPad = innerWidth / Math.max(1, innerHeight) < 1.68 ? 1.12 : 1.0;
+  const defaultCam = mode === 'overview'
+    ? {theta: 0.08, phi: 0.94, radius: 46 * aspectPad, tx: 0, ty: 0.1, tz: -2.0}
+    : {theta: 0.18, phi: 0.98, radius: 34 * aspectPad, tx: -7.5, ty: 0.3, tz: 0.4};
+  const mergedCam = Object.assign({}, defaultCam, viewCfg.camera || {});
+  if (mode === 'overview' && viewCfg.camera && viewCfg.camera.radius) mergedCam.radius = viewCfg.camera.radius * aspectPad;
+  setCamera(mergedCam);
+
+  const introDur = mode === 'journey' ? Number(viewCfg.introMs || 3500) : 0;
+  const finaleDur = mode === 'journey' ? Number(viewCfg.finaleMs || 4900) : 0;
+
+  const rt = {
+    mode,
+    xray: false,
+    simTime: 0,
+    machines: allMachines,
+    machineById,
+    selectedMachine: null,
+    selectedPartIdx: -1,
+    journeyFinished: false,
+    userControlledCam: false,
+    currentStageIdx: 0,
+    wpX: entryX,
+    wpTargetX: entryX,
+
+    totalJourneyMs(){
+      return introDur + flow.length * stepDur + finaleDur;
+    },
+
+    setXray(on){
+      rt.xray = on;
+      btnXray.classList.toggle('on', on);
+      btnXray.textContent = on ? '关闭透视' : '透视';
+      sharedMats.shell.opacity = on ? 0.25 : 0.56;
+      sharedMats.chassis.transparent = on;
+      sharedMats.chassis.opacity = on ? 0.42 : 1.0;
+      sharedMats.core.emissive.setHex(on ? 0x5EEAD4 : 0x38BDF8);
+      sharedMats.core.emissiveIntensity = on ? 1.15 : 0.18;
+    },
+
+    renderMachineCard(m, partIdx = -1){
+      const d = m.data;
+      const bp = m.bp;
+      const customParts = Array.isArray(d.parts) && d.parts.length ? d.parts : null;
+      const partsHtml = bp.parts.map((p, i) => {
+        const custom = customParts && customParts[i];
+        const pname = custom ? (typeof custom === 'string' ? custom : custom.name) : p.name;
+        const pduty = custom && typeof custom === 'object' && custom.duty ? custom.duty : p.duty;
+        return `<div class="pt${i === partIdx ? ' sel' : ''}"><b>${esc(pname)}</b>：${esc(pduty)}</div>`;
+      }).join('');
+      const badge = m.isUtility ? '公共设施' : `${esc(m.posName)} · ${bp.label}`;
+      cardEl.innerHTML = `
+        <div class="k">${badge}</div>
+        <div class="t">${esc(d.name)}</div>
+        <div class="b">${esc(d.summary || d.duty || '')}</div>
+        <div class="io-grid">
+          <div class="io-box in"><div class="ik">吃 · 输入</div><div class="iv">${esc(d.input || '—')}</div></div>
+          <div class="io-box out"><div class="ik">吐 · 产出</div><div class="iv">${esc(d.output || '—')}</div></div>
+        </div>
+        ${d.action ? `<div class="b" style="font-size:12px;color:#93A4B8">3D 动作：${esc(d.action)}</div>` : ''}
+        <div class="parts-list">${partsHtml}</div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button id="btnCollapseOne" style="padding:5px 12px;font-size:12px">合拢此机</button>
+        </div>
+      `;
+      const cbtn = document.getElementById('btnCollapseOne');
+      if (cbtn) cbtn.onclick = () => rt.clearMachineSelection();
+    },
+
+    handleSelectNode(node, partIdx = -1){
+      const m = machineById.get(node.id);
+      if (!m) return false;
+      if (rt.selectedMachine && rt.selectedMachine !== m) {
+        rt.selectedMachine.localExplodeTarget = 0;
+      }
+      rt.selectedMachine = m;
+      rt.selectedPartIdx = partIdx;
+      m.localExplodeTarget = 1;
+      rt.userControlledCam = true;
+      rt.renderMachineCard(m, partIdx);
+      camTarget.tx = m.basePos.x;
+      camTarget.tz = m.basePos.z;
+      camTarget.radius = Math.min(camTarget.radius, 11.5);
+      return true;
+    },
+
+    clearMachineSelection(){
+      if (rt.selectedMachine) {
+        rt.selectedMachine.localExplodeTarget = 0;
+        rt.selectedMachine = null;
+        rt.selectedPartIdx = -1;
+      }
+      partLabelPool.forEach(el => { el.style.opacity = 0; });
+      defaultCard();
+    },
+
+    setWorkpieceStage(idx){
+      const clamped = Math.max(0, Math.min(wpForms.length - 1, idx));
+      if (clamped !== rt.currentStageIdx) {
+        rt.currentStageIdx = clamped;
+        wpForms.forEach((g, i) => { g.visible = (i === clamped); });
+        orderBadgeEl.textContent = `需求单 · ${wpStages[clamped]}`;
+      }
+    },
+
+    onStepChange(i, f){
+      const m = machineById.get(f.at);
+      const posIdx = m ? m.posIdx : 0;
+      const stageIdx = typeof f.stageIndex === 'number' ? f.stageIndex : Math.min(8, posIdx + 1);
+      rt.setWorkpieceStage(stageIdx);
+      allMachines.forEach(mm => {
+        if (mm.isUtility) {
+          mm.litTarget = 0.07;
+          mm.activeBoost = 0;
+        } else if (mm.posIdx < posIdx) {
+          mm.litTarget = 0.72;
+          mm.activeBoost = 0.2;
+        } else if (mm.posIdx === posIdx) {
+          mm.litTarget = 1.0;
+          mm.activeBoost = mm.id === f.at ? 1.0 : 0.65;
+        } else {
+          mm.litTarget = 0.14;
+          mm.activeBoost = 0;
+        }
+      });
+      stationPills.forEach((pill, pi) => {
+        pill.classList.toggle('done', pi < posIdx);
+        pill.classList.toggle('cur', pi === posIdx);
+      });
+      if (m && !rt.selectedMachine) {
+        const d = m.data;
+        cardEl.innerHTML = `
+          <div class="k">${esc(m.posName)} · ${esc(m.bp.label)}</div>
+          <div class="t">${esc(d.name)}</div>
+          <div class="io-grid">
+            <div class="io-box in"><div class="ik">吃 · 输入</div><div class="iv">${esc(d.input)}</div></div>
+            <div class="io-box out"><div class="ik">吐 · 产出</div><div class="iv">${esc(d.output)}</div></div>
+          </div>
+          <div class="b" style="font-size:12px">${esc(d.summary || '')}</div>
+        `;
+      }
+    },
+
+    jumpToStep(stepIdx){
+      if (mode !== 'journey' || stepIdx < 0 || stepIdx >= flow.length) return;
+      rt.clearMachineSelection();
+      rt.journeyFinished = false;
+      rt.userControlledCam = false;
+      flowElapsed = introDur + stepIdx * stepDur + 50;
+      flowStart = performance.now() - flowElapsed;
+      setStep(stepIdx);
+      if (!playing) {
+        const f = flow[stepIdx];
+        const mm = machineById.get(f.at);
+        if (mm) {
+          rt.wpX = mm.basePos.x;
+          camTarget.tx = mm.basePos.x;
+          camTarget.tz = 0.4;
+          camTarget.radius = 16.5;
+        }
+      }
+    },
+
+    resetForReplay(){
+      rt.clearMachineSelection();
+      rt.journeyFinished = false;
+      rt.userControlledCam = false;
+      activeStep = -1;
+      stepEl.style.display = 'none';
+      rt.setWorkpieceStage(0);
+      orderBadgeEl.textContent = '需求单 · 想法';
+      rt.wpX = entryX;
+      wpGroup.position.set(entryX, 0.82, 0);
+      allMachines.forEach(mm => {
+        mm.litTarget = mm.isUtility ? 0.07 : 0.12;
+        mm.activeBoost = 0;
+      });
+      stationPills.forEach(p => { p.classList.remove('done', 'cur'); });
+      Object.assign(camTarget, camHome);
+      defaultCard();
+    },
+
+    onReset(){
+      rt.setXray(false);
+      rt.clearMachineSelection();
+      filterType = null;
+      Array.from(typeLegend.children).forEach(el => el.classList.remove('on'));
+      rt.userControlledCam = false;
+      if (mode === 'journey') {
+        rt.resetForReplay();
+        btnPlay.textContent = '重播旅程';
+      } else {
+        Object.assign(camTarget, camHome);
+        defaultCard();
+      }
+    },
+
+    pickInstanced(hit){
+      const fp = hit.object.userData.factoryPool;
+      if (!fp || hit.instanceId == null) return null;
+      const m = fp.list[hit.instanceId];
+      if (!m) return null;
+      return {node: m.node, partIdx: fp.partIdx};
+    },
+
+    update(dt){
+      const canRunAnim = mode === 'overview' ? true : (playing || rt.journeyFinished);
+      if (canRunAnim) rt.simTime += dt;
+      const T = rt.simTime;
+
+      // Update Journey choreography
+      if (mode === 'journey') {
+        const total = rt.totalJourneyMs();
+        if (playing) {
+          flowElapsed = performance.now() - flowStart;
+          if (flowElapsed >= total) {
+            playing = false;
+            rt.journeyFinished = true;
+            btnPlay.classList.remove('on');
+            btnPlay.textContent = '重播旅程';
+            rt.setWorkpieceStage(8);
+            rt.wpX = exitX;
+            allMachines.forEach(mm => {
+              if (!mm.isUtility) { mm.litTarget = 1.0; mm.activeBoost = 0.6; }
+            });
+            stationPills.forEach(p => { p.classList.add('done'); p.classList.remove('cur'); });
+            if (!rt.userControlledCam) {
+              Object.assign(camTarget, {theta: 0.14, phi: 0.98, radius: 44, tx: 0, ty: 0.4, tz: -0.8});
+            }
+          } else if (flowElapsed < introDur) {
+            const p = flowElapsed / introDur;
+            rt.setWorkpieceStage(0);
+            rt.wpX = entryX + (xMin - entryX) * Math.min(1, p * 0.85);
+            stepEl.style.display = 'block';
+            stepN.textContent = '开场 · 需求进厂';
+            stepH.textContent = '一张空白需求单滑入 1 号工位';
+            stepP.textContent = '从左侧想法入口进入，将依次穿过 8 个工位、30 台机器，变成可交付软件。';
+            stepM.style.display = 'block';
+            stepM.textContent = '当前形态：想法';
+            if (!rt.userControlledCam) {
+              Object.assign(camTarget, {theta: 0.20, phi: 1.00, radius: 33 - p * 8, tx: -7.5 + (xMin - (-7.5)) * p * 0.5, ty: 0.3, tz: 0.5});
+            }
+          } else if (flowElapsed < introDur + flow.length * stepDur) {
+            const fTime = flowElapsed - introDur;
+            const idx = Math.min(flow.length - 1, Math.floor(fTime / stepDur));
+            const prog = Math.min(1, (fTime - idx * stepDur) / stepDur);
+            setStep(idx);
+            const curM = machineById.get(flow[idx].at);
+            const nxtM = machineById.get(flow[Math.min(idx + 1, flow.length - 1)].at);
+            const ax = curM ? posInfo.get(curM.posId).x : xMin;
+            const bx = nxtM ? posInfo.get(nxtM.posId).x : exitX;
+            const ease = prog < 0.7 ? 0 : (prog - 0.7) / 0.3;
+            rt.wpX = ax + (bx - ax) * ease;
+            if (!rt.userControlledCam) {
+              Object.assign(camTarget, {theta: 0.16, phi: 0.98, radius: 16.5, tx: rt.wpX, ty: 0.45, tz: 0.6});
+            }
+          } else {
+            // Finale pull-back: finished product exits right gate, all 30 machines illuminate!
+            const p = Math.min(1, (flowElapsed - introDur - flow.length * stepDur) / finaleDur);
+            rt.setWorkpieceStage(8);
+            rt.wpX = xMax + (exitX - xMax) * Math.min(1, p * 1.15);
+            allMachines.forEach(mm => {
+              if (!mm.isUtility) { mm.litTarget = 1.0; mm.activeBoost = 0.7; }
+            });
+            stationPills.forEach(pl => { pl.classList.add('done'); pl.classList.remove('cur'); });
+            stepEl.style.display = 'block';
+            stepN.textContent = '全线完工 · 成品出厂';
+            stepH.textContent = '一台在跑，全线在转';
+            stepP.textContent = '交付物从右侧出厂，8 个工位、30 台机器全部点亮，形成可重复运转的软件研发工厂。';
+            stepM.style.display = 'block';
+            stepM.textContent = '产物：可交付软件 + 证据包 + 软著与宣传物料';
+            if (!rt.userControlledCam) {
+              const s = p * p * (3 - 2 * p);
+              camTarget.tx = xMax * (1 - s);
+              camTarget.tz = 0.6 * (1 - s) - 0.8 * s;
+              camTarget.radius = 16.5 + (44 - 16.5) * s;
+              camTarget.theta = 0.16 + (0.14 - 0.16) * s;
+              camTarget.phi = 0.98;
+            }
+          }
+        }
+        wpGroup.position.set(rt.wpX, 0.82 + Math.sin(T * 2.8) * 0.06, 0);
+        wpGroup.rotation.y = T * 0.9;
+        const badgeProj = project(new THREE.Vector3(rt.wpX, 1.85, 0));
+        if (badgeProj.vis) {
+          orderBadgeEl.style.left = badgeProj.x + 'px';
+          orderBadgeEl.style.top = badgeProj.y + 'px';
+          orderBadgeEl.style.opacity = 1;
+        } else {
+          orderBadgeEl.style.opacity = 0;
+        }
+      }
+
+      // Animate conveyor belt ticks
+      const beltSpeed = mode === 'overview' ? 1.2 : (playing || rt.journeyFinished ? 2.6 : 0);
+      for (let i = 0; i < tickCount; i++) {
+        const u = ((i / tickCount) + (T * beltSpeed * 0.02)) % 1;
+        const tx = entryX - 0.8 + u * (beltLen - 0.4);
+        dummy.position.set(tx, 0.445, 0);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        tickInst.setMatrixAt(i, dummy.matrix);
+      }
+      tickInst.instanceMatrix.needsUpdate = true;
+
+      // Update station trim brightness
+      positions.forEach((p, idx) => {
+        const info = posInfo.get(p.id);
+        let mult = mode === 'overview' ? 0.82 : 0.25;
+        if (mode === 'journey') {
+          if (rt.journeyFinished || (playing && flowElapsed >= introDur + flow.length * stepDur)) mult = 0.95;
+          else if (activeStep >= 0) {
+            const fm = machineById.get(flow[activeStep].at);
+            if (fm && idx < fm.posIdx) mult = 0.65;
+            else if (fm && idx === fm.posIdx) mult = 1.0;
+          }
+        }
+        trimInst.setColorAt(idx, info.color.clone().multiplyScalar(mult));
+      });
+      if (trimInst.instanceColor) trimInst.instanceColor.needsUpdate = true;
+
+      // Update active spotlight position
+      const focusM = rt.selectedMachine || (mode === 'journey' && activeStep >= 0 ? machineById.get(flow[activeStep].at) : null);
+      if (focusM) {
+        activeLight.position.lerp(new THREE.Vector3(focusM.basePos.x, 3.0, focusM.basePos.z), 0.14);
+        activeLight.color.copy(focusM.color);
+        activeLight.intensity += (2.4 - activeLight.intensity) * 0.12;
+      } else {
+        activeLight.intensity += (0 - activeLight.intensity) * 0.12;
+      }
+
+      // Update all 36 machines × 10 parts via InstancedMesh matrices & colors
+      const darkBase = new THREE.Color(0x0D1524);
+      const chassisBase = new THREE.Color(0x1F2D42);
+      const metalBase = new THREE.Color(0x6C829E);
+      const beltBase = new THREE.Color(0x162234);
+      const shellBase = new THREE.Color(0x93B4D4);
+      const partLabelData = [];
+
+      pools.forEach((partMeshes, type) => {
+        const list = byType.get(type);
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i];
+          const expGoal = exploded ? 1.0 : m.localExplodeTarget;
+          m.localExplode += (expGoal - m.localExplode) * 0.13;
+          let targetLit = m.litTarget;
+          if (mode === 'overview' && filterType) {
+            targetLit = m.type === filterType ? 1.0 : 0.18;
+          }
+          if (rt.selectedMachine === m) targetLit = 1.0;
+          m.lit += (targetLit - m.lit) * 0.10;
+
+          const speed = mode === 'overview' ? 1.0 : (0.35 + m.activeBoost * 2.1);
+          const ph = T * speed + m.phaseOffset;
+          const sc = m.scale;
+          const cosY = Math.cos(m.yaw), sinY = Math.sin(m.yaw);
+
+          for (let pIdx = 0; pIdx < partMeshes.length; pIdx++) {
+            const pm = partMeshes[pIdx];
+            const part = pm.part;
+            let lx = part.pos[0], ly = part.pos[1], lz = part.pos[2];
+            let rx = part.rot ? part.rot[0] : 0;
+            let ry = part.rot ? part.rot[1] : 0;
+            let rz = part.rot ? part.rot[2] : 0;
+
+            // Procedural industrial animation per part role
+            if (part.anim === 'ram') ly -= Math.abs(Math.sin(ph * 1.9)) * 0.24;
+            else if (part.anim === 'ramHalf') ly -= Math.abs(Math.sin(ph * 1.9)) * 0.12;
+            else if (part.anim === 'turntable') ry += Math.floor(ph * 0.5) * (Math.PI / 2) + Math.min(1, (ph * 0.5) % 1 * 3) * 0;
+            else if (part.anim === 'spinY') ry += ph * 0.9;
+            else if (part.anim === 'spinZ') rz += ph * 2.2;
+            else if (part.anim === 'spinX') rx += ph * 2.0;
+            else if (part.anim === 'spinRoller') ry += ph * 3.0;
+            else if (part.anim === 'armL') rz += Math.sin(ph * 1.6) * 0.28;
+            else if (part.anim === 'armR') rz -= Math.sin(ph * 1.6 + 0.8) * 0.28;
+            else if (part.anim === 'gantryX') lx += Math.sin(ph * 1.5) * 0.46;
+            else if (part.anim === 'traySlide') lx += Math.sin(ph * 0.9) * 0.16;
+            else if (part.anim === 'ejector') lz += Math.max(0, Math.sin(ph * 1.4)) * 0.22;
+            else if (part.anim === 'diverter') ry += Math.sin(ph * 1.7) * 0.45;
+            else if (part.anim === 'nod') rx += Math.sin(ph * 1.8) * 0.26;
+
+            // Apply explode offset
+            const ex = m.localExplode * 1.15;
+            if (ex > 0.001 && part.explode) {
+              lx += part.explode[0] * ex;
+              ly += part.explode[1] * ex;
+              lz += part.explode[2] * ex;
+            }
+
+            // Transform to world space
+            const wx = m.basePos.x + (lx * cosY + lz * sinY) * sc;
+            const wy = m.basePos.y + ly * sc;
+            const wz = m.basePos.z + (-lx * sinY + lz * cosY) * sc;
+
+            dummy.position.set(wx, wy, wz);
+            dummy.rotation.set(rx, ry + m.yaw, rz);
+            dummy.scale.set(sc, sc, sc);
+            dummy.updateMatrix();
+            pm.mesh.setMatrixAt(i, dummy.matrix);
+
+            // Compute per-instance color based on part role + machine lit state + x-ray
+            const lit = m.lit;
+            if (part.role === 'lamp') {
+              const pulse = 0.78 + 0.22 * Math.sin(ph * 2.4);
+              const b = lit < 0.25 ? 0.16 : lit * pulse;
+              tmpCol.copy(m.color).multiplyScalar(b);
+              if (rt.selectedMachine === m) tmpCol.lerp(HI, 0.35);
+            } else if (part.role === 'core') {
+              tmpCol.copy(rt.xray ? m.color : metalBase.clone().lerp(m.color, 0.38));
+              tmpCol.lerp(darkBase, 1 - lit);
+              if (rt.selectedMachine === m && pIdx === rt.selectedPartIdx) tmpCol.copy(HI);
+            } else if (part.role === 'shell') {
+              tmpCol.copy(shellBase).lerp(m.color, 0.18).lerp(darkBase, (1 - lit) * 0.85);
+            } else if (part.role === 'chassis') {
+              tmpCol.copy(chassisBase).lerp(darkBase, (1 - lit) * 0.82);
+            } else if (part.role === 'belt') {
+              tmpCol.copy(beltBase).lerp(darkBase, (1 - lit) * 0.8);
+            } else {
+              tmpCol.copy(metalBase).lerp(darkBase, (1 - lit) * 0.86);
+            }
+            pm.mesh.setColorAt(i, tmpCol);
+
+            if (rt.selectedMachine === m && m.localExplode > 0.35) {
+              const customParts = Array.isArray(m.data.parts) ? m.data.parts : null;
+              const cp = customParts && customParts[pIdx];
+              const pname = cp ? (typeof cp === 'string' ? cp : cp.name) : part.name;
+              partLabelData.push({name: pname, pos: new THREE.Vector3(wx, wy + 0.28 * sc, wz)});
+            }
+          }
+        }
+        partMeshes.forEach(pm => {
+          pm.mesh.instanceMatrix.needsUpdate = true;
+          if (pm.mesh.instanceColor) pm.mesh.instanceColor.needsUpdate = true;
+        });
+      });
+
+      // Position floating DOM part labels for locally exploded machine (with collision avoidance)
+      const placedParts = [];
+      partLabelPool.forEach((el, i) => {
+        const item = partLabelData[i];
+        if (!item) { el.style.opacity = 0; return; }
+        const s = project(item.pos);
+        if (!s.vis) { el.style.opacity = 0; return; }
+        const w = Math.max(44, item.name.length * 12 + 16), h = 20;
+        const r = {x1: s.x - w/2, x2: s.x + w/2, y1: s.y - h/2, y2: s.y + h/2};
+        const clash = placedParts.some(o => r.x1 < o.x2 && r.x2 > o.x1 && r.y1 < o.y2 && r.y2 > o.y1);
+        if (clash) { el.style.opacity = 0; return; }
+        el.textContent = item.name;
+        el.style.left = s.x + 'px';
+        el.style.top = s.y + 'px';
+        el.style.opacity = 1;
+        placedParts.push(r);
+      });
+    }
+  };
+
+  factoryRT = rt;
+  if (mode === 'journey') {
+    btnPlay.style.display = 'inline-block';
+    if (viewCfg.autoPlay !== false && flow.length >= 2) {
+      setTimeout(() => { if (!playing && !rt.journeyFinished) startPlay(); }, 180);
+    }
+  } else {
+    btnPlay.style.display = 'none';
+  }
+}
+
+const builders = {
+  tower: buildTower,
+  pipeline: buildPipeline,
+  network: buildNetwork,
+  matrix: buildMatrix,
+  timeline: buildTimeline,
+  custom: buildCustom,
+  'machine-factory': buildMachineFactory
+};
+
+try {
+  (builders[ARCH] || buildTower)(SPEC);
+} catch (err) {
+  console.error(err);
+  cardEl.innerHTML = `<div class="k">构建失败</div><div class="t">${esc(err.message)}</div><div class="b">检查 spec.form.archetype 与对应字段。</div>`;
+}
+updateEdges();
+if (!explodeGroups.length) btnExplode.style.display = 'none';
+else { btnExplode.textContent = factoryRT ? '全厂拆解' : '拆解'; }
+if (flow.length < 2) btnPlay.style.display = 'none';
+defaultCard();
+
+/* ===== profile-3d：两幕（开场 / 舞台）与 DOM 层 ===== */
+const SKILLS = Array.isArray(SPEC.skills) ? SPEC.skills : [];
+const CONTACT = SPEC.contact || {};
+let act = -1;
+const FORCE_ACT = /(?:^|[?&])act=stage/.test(location.search) ? 1
+  : (/(?:^|[?&])act=hero/.test(location.search) ? 0 : null);
+
+let progTarget = 0, progCur = 0;
+function toStage(){ progTarget = 1; }
+function toHero(){ progTarget = 0; }
+function openCardHTML(html){
+  cardEl.innerHTML = html;
+}
+function setAct(a){
+  act = a;
+  if (a === 0) {
+    playing = false;
+    flowStart = performance.now();
+    flowElapsed = 0;
+    btnPlay.classList.remove('on');
+    btnPlay.textContent = '播放流程';
+    stepEl.style.display = 'none';
+    activeStep = -1;
+    cardEl.classList.remove('hide');
+    if (dot) { dot.visible = false; dotLight.visible = false; }
+    clearHighlights();
+    defaultCard();
+  }
+  nodes.forEach(n => {
+    const isProj = n.kind === 'node';
+    if (isProj) n.object.visible = a === 1;
+    if (n.labelEl) n.labelEl.style.display = (a === 1 || !isProj) ? '' : 'none';
+  });
+  const trEl = document.querySelector('.tr');
+  trEl.style.opacity = a === 1 ? 1 : 0;
+  trEl.style.pointerEvents = a === 1 ? 'auto' : 'none';
+  cardEl.style.opacity = a === 1 ? 1 : 0;
+  cardEl.style.pointerEvents = a === 1 ? 'auto' : 'none';
+  tlEl.classList.toggle('show', a === 1);
+  contactDock.classList.toggle('show', a === 1);
+  mapNote.classList.toggle('show', a === 1);
+  const c = a === 1
+    ? {theta:STAGE_CAM.theta, phi:STAGE_CAM.phi, radius:STAGE_CAM.radius, ty:STAGE_CAM.ty, tx:STAGE_CAM.tx}
+    : {theta:STAGE_CAM.heroTheta, phi:STAGE_CAM.heroPhi, radius:STAGE_CAM.heroRadius, ty:STAGE_CAM.heroTy, tx:STAGE_CAM.heroTx};
+  Object.assign(camTarget, c);
+  Object.assign(camHome, c);
+}
+function renderChrome(){
+  if (CONTACT.github) navGithub.href = CONTACT.github;
+  dockMail.textContent = CONTACT.email || '';
+  if (CONTACT.email) dockMailBtn.onclick = () => { location.href = CONTACT.mailto || ('mailto:' + CONTACT.email); };
+  const lv1 = SKILLS.filter(s => s.level === '精通').length;
+  const lv2 = SKILLS.length - lv1;
+  sklRows.innerHTML = SKILLS.map(s => {
+    const cls = s.level === '精通' ? 'lv1' : 'lv2';
+    return `<div class="skl-row ${cls}"><span class="dot"></span><span>${esc(s.name)}</span><span class="lv">${esc(s.level || '')}</span></div>`;
+  }).join('');
+  sklNote.innerHTML = `精通 ${lv1} · 熟练 ${lv2}<br>旧站 12 项只标「精通」，未补造第二档；空心样式留给需要标注熟练的条目`;
+  const enter = document.getElementById('heroEnter');
+  const gh = document.getElementById('heroGh');
+  if (enter) enter.onclick = toStage;
+  if (gh) gh.onclick = () => { if (CONTACT.github) window.open(CONTACT.github, '_blank', 'noopener'); };
+}
+renderChrome();
+if (location.hash === '#stage') progTarget = 1;
+
+addEventListener('keydown', e => {
+  if (e.key === 'Home') { toHero(); return; }
+  if (e.key === ' ' || e.key === 'PageDown') { toStage(); e.preventDefault(); return; }
+  if (e.key === 'ArrowDown') progTarget = Math.min(1, progTarget + .18);
+  if (e.key === 'ArrowUp') progTarget = Math.max(0, progTarget - .18);
+});
+let touchY = null;
+addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, {passive:true});
+addEventListener('touchmove', e => {
+  if (touchY == null) return;
+  const dy = touchY - e.touches[0].clientY;
+  touchY = e.touches[0].clientY;
+  if (act === 0 || e.shiftKey) progTarget = Math.min(1, Math.max(0, progTarget - dy * .004));
+}, {passive:true});
+
+document.querySelectorAll('.nav a[data-go]').forEach(a => {
+  a.addEventListener('click', ev => {
+    ev.preventDefault();
+    const go = a.dataset.go;
+    if (go === 'github') { if (CONTACT.github) window.open(CONTACT.github, '_blank', 'noopener'); return; }
+    toStage();
+    if (go === 'about') {
+      openCardHTML(`<div class="k">关于 · LUJO</div><div class="t">CODE IS JUST THE BEGINNING</div>
+        <div class="b">${esc((SPEC.about && SPEC.about.summary) || '')}</div>
+        <ul>${((SPEC.about && SPEC.about.points) || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`);
+      const n = nodeMap.get('mainline'); if (n) { clearHighlights(); n.highlight = true; }
+    } else if (go === 'projects') {
+      const list = (SPEC.nodes || []).filter(n => (n.kind || 'node') === 'node');
+      openCardHTML(`<div class="k">精选项目 · ${list.length} 个</div><div class="t">六个节点，三条轨</div>
+        <ul>${list.map(n => `<li>${esc(n.name)} — ${esc(n.role || '')} · ${esc(n.status || '')}</li>`).join('')}</ul>
+        <div class="b">点场景里的节点，看它接在哪条轨、做到哪一步。</div>`);
+    } else if (go === 'skills') {
+      const lv1 = SKILLS.filter(s => s.level === '精通').length;
+      openCardHTML(`<div class="k">技能 · 节点属性</div><div class="t">${SKILLS.length} 项，精通 ${lv1}</div>
+        <div class="b">技能不再用进度条，而是挂在方向节点上的属性：实心 = 精通，空心 = 熟练。左侧图例与场景同步。</div>
+        <div class="lim">旧站 12 项均标注为「精通」，本页未替它补造第二档。</div>`);
+    } else if (go === 'contact') {
+      contactDock.classList.add('pulse');
+      setTimeout(() => contactDock.classList.remove('pulse'), 1600);
+      openCardHTML(`<div class="k">联系</div><div class="t">${esc(CONTACT.email || '')}</div>
+        <div class="b">对 AI Agent 工程、Skill 工程、Harness 编排感兴趣？欢迎交流。</div>
+        <a class="go" href="${esc(CONTACT.mailto || ('mailto:' + (CONTACT.email || '')))}">发送邮件 ↗</a>`);
+    }
+  });
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') defaultCard(); });
+
+const ray = new THREE.Raycaster();
+const pt = new THREE.Vector2();
+let dragging = false, panning = false, lastX = 0, lastY = 0, moved = 0;
+
+function pick(ev){
+  pt.x = (ev.clientX / innerWidth) * 2 - 1;
+  pt.y = -(ev.clientY / innerHeight) * 2 + 1;
+  ray.setFromCamera(pt, camera);
+  const hit = ray.intersectObjects(pickables, false)[0];
+  if (!hit) return null;
+  if (factoryRT && hit.object.userData.factoryPool) {
+    return factoryRT.pickInstanced(hit);
+  }
+  const nd = nodeMap.get(hit.object.userData.nodeId);
+  if (nd && nd.kind === 'node' && act === 0) return null;
+  return nd ? {node: nd, partIdx: -1} : null;
+}
+
+renderer.domElement.addEventListener('contextmenu', e => { if (factoryRT) e.preventDefault(); });
+renderer.domElement.addEventListener('pointerdown', e => {
+  dragging = true;
+  panning = Boolean(factoryRT && (e.button === 2 || e.shiftKey));
+  moved = 0; lastX = e.clientX; lastY = e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  moved += Math.abs(dx) + Math.abs(dy);
+  lastX = e.clientX; lastY = e.clientY;
+  if (factoryRT && moved > 5) factoryRT.userControlledCam = true;
+  if (panning) {
+    const panScale = camTarget.radius * 0.0022;
+    camTarget.tx = (camTarget.tx || 0) - (dx * Math.cos(cam.theta) + dy * Math.sin(cam.theta)) * panScale;
+    camTarget.tz = (camTarget.tz || 0) - (-dx * Math.sin(cam.theta) + dy * Math.cos(cam.theta)) * panScale;
+  } else {
+    camTarget.theta -= dx * .006;
+    camTarget.phi = Math.min(1.45, Math.max(.28, camTarget.phi - dy * .005));
+  }
+});
+window.__stage = { get nodes(){return nodes;}, nodeMap, pick, pickables, camera, renderer, THREE, get dot(){return dot;}, flowPoint, emitPick:(x,y)=>{const r=pick({clientX:x,clientY:y}); return r && r.node ? r.node.id : null;} };
+renderer.domElement.addEventListener('pointerup', e => {
+  dragging = false;
+  panning = false;
+  if (moved < 6) {
+    const res = pick(e);
+    if (res && res.node) showNode(res.node, res.partIdx);
+    else if (factoryRT && factoryRT.selectedMachine) factoryRT.clearMachineSelection();
+  }
+});
+renderer.domElement.addEventListener('wheel', e => {
+  // 开场幕：纵向滚轮推进两幕切换；舞台幕：滚轮缩放（Shift+上滚回到开场）
+  e.preventDefault();
+  if (e.shiftKey) { progTarget = Math.min(1, Math.max(0, progTarget + e.deltaY * .0022)); return; }
+  if (act === 0) { progTarget = Math.min(1, Math.max(0, progTarget + e.deltaY * .0022)); return; }
+  if (factoryRT) factoryRT.userControlledCam = true;
+  const maxR = factoryRT ? 72 : 42;
+  const minR = factoryRT ? 6 : 10;
+  camTarget.radius = Math.min(maxR, Math.max(minR, camTarget.radius + e.deltaY * .016));
+}, {passive:false});
+renderer.domElement.addEventListener('dblclick', () => {
+  if (factoryRT) factoryRT.userControlledCam = false;
+  Object.assign(camTarget, camHome);
+});
+
+btnXray.onclick = () => { if (factoryRT) factoryRT.setXray(!factoryRT.xray); };
+btnExplode.onclick = () => {
+  setExplode(!exploded);
+  if (factoryRT) btnExplode.textContent = exploded ? '合拢全厂' : '全厂拆解';
+};
+btnPlay.onclick = togglePlay;
+btnReset.onclick = () => {
+  Object.assign(camTarget, camHome);
+  setExplode(false);
+  if (factoryRT) btnExplode.textContent = '全厂拆解';
+  clearHighlights();
+  playing = false;
+  flowElapsed = 0;
+  activeStep = -1;
+  dot.visible = false;
+  btnPlay.classList.remove('on');
+  btnPlay.textContent = factoryRT ? '重播旅程' : '播放流程';
+  stepEl.style.display = 'none';
+  if (factoryRT) factoryRT.onReset();
+  else defaultCard();
+};
+
+if (location.hash === '#demo') {
+  setTimeout(() => setExplode(true), 300);
+  setTimeout(() => { if (!playing) togglePlay(); }, 1600);
+}
+
+document.getElementById('title').textContent = SPEC.title || '';
+document.getElementById('sub').textContent = SPEC.subtitle || '';
+document.getElementById('eyebrow').textContent = SPEC.eyebrow || '3D STAGE';
+document.title = SPEC.tabTitle || 'LUJO · CODE IS JUST THE BEGINNING';
+
+const clock = new THREE.Clock();
+let fpsFrames = 0, fpsLast = performance.now(), currentFps = 60;
+window.__STAGE_METRICS__ = () => ({
+  fps: Math.round(currentFps),
+  drawCalls: renderer.info.render.calls,
+  triangles: renderer.info.render.triangles,
+  geometries: renderer.info.memory.geometries,
+  textures: renderer.info.memory.textures,
+  arch: ARCH,
+  mode: factoryRT ? factoryRT.mode : null,
+  machines: factoryRT ? factoryRT.machines.length : 0,
+  nodes: nodes.length
+});
+window.__STAGE_API__ = {
+  setXray: on => factoryRT && factoryRT.setXray(on),
+  setExplode,
+  selectMachine: id => { const n = nodeMap.get(id); if (n) showNode(n, -1); },
+  pausePlay,
+  startPlay,
+  jumpToStep: i => factoryRT && factoryRT.jumpToStep(i),
+  openPlate: () => plateDrawer.classList.add('open'),
+  closePlate: () => plateDrawer.classList.remove('open')
+};
+
+function project(v){
+  const p = v.clone().project(camera);
+  return {x:(p.x * .5 + .5) * innerWidth, y:(-p.y * .5 + .5) * innerHeight, vis:p.z < 1};
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  fpsFrames++;
+  const now = performance.now();
+  if (now - fpsLast >= 500) {
+    currentFps = (fpsFrames * 1000) / (now - fpsLast);
+    fpsFrames = 0;
+    fpsLast = now;
+  }
+
+  // 两幕：滚动进度决定开场是否退场、舞台是否就位
+  progCur += (progTarget - progCur) * Math.min(1, dt * 5.5);
+  if (Math.abs(progTarget - progCur) < 0.001) progCur = progTarget;
+  const prog = FORCE_ACT === 1 ? 1 : (FORCE_ACT === 0 ? 0 : Math.min(1, Math.max(0, progCur)));
+  const a = FORCE_ACT !== null ? FORCE_ACT : (prog > 0.5 ? 1 : 0);
+  if (a !== act) setAct(a);
+  heroEl.style.opacity = Math.max(0, 1 - prog / 0.42).toFixed(3);
+  heroEl.style.visibility = prog > 0.95 ? 'hidden' : 'visible';
+  heroEl.style.pointerEvents = prog > 0.35 ? 'none' : 'auto';
+  navEl.classList.toggle('glass', prog > 0.12);
+  if (act === 0 && !dragging) camTarget.theta += dt * 0.055;
+
+  cam.theta += (camTarget.theta - cam.theta) * .09;
+  cam.phi += (camTarget.phi - cam.phi) * .09;
+  cam.radius += (camTarget.radius - cam.radius) * .09;
+  cam.tx += ((camTarget.tx || 0) - (cam.tx || 0)) * .09;
+  cam.ty += (camTarget.ty - cam.ty) * .09;
+  cam.tz += ((camTarget.tz || 0) - (cam.tz || 0)) * .09;
+  applyCam();
+
+  if (factoryRT) {
+    factoryRT.update(dt);
+  } else {
+    explodeGroups.forEach(g => {
+      g.object.position.lerp(g.target || g.base, .12);
+    });
+    nodes.forEach(n => { if (n.spin) n.object.rotation.y += dt * n.spin; });
+  }
+
+  nodes.forEach(n => {
+    n.glowMats.forEach(m => {
+      const target = n.highlight ? m.userData.hiEmissive : m.userData.baseEmissive;
+      m.emissiveIntensity += (target - m.emissiveIntensity) * .12;
+    });
+  });
+
+  updateEdges();
+
+  const placed = [];
+  const items = labelItems.slice().sort((a, b) => b.priority - a.priority);
+  for (const it of items) {
+    const s = project(it.get());
+    if (!s.vis) { it.el.style.opacity = 0; continue; }
+    const r = {x1:s.x - it.w / 2, x2:s.x + it.w / 2, y1:s.y - it.h / 2, y2:s.y + it.h / 2};
+    const clash = placed.some(o => r.x1 < o.x2 && r.x2 > o.x1 && r.y1 < o.y2 && r.y2 > o.y1);
+    if (clash) { it.el.style.opacity = 0; continue; }
+    it.el.style.left = s.x + 'px';
+    it.el.style.top = s.y + 'px';
+    it.el.style.opacity = it.priority >= 3 ? 1 : .88;
+    placed.push(r);
+  }
+
+  if (!factoryRT && flow.length >= 2) {
+    if (playing) {
+      flowElapsed = performance.now() - flowStart;
+      const total = flow.length * stepDur;
+      if (flowElapsed >= total) {
+        playing = false;
+        flowElapsed = 0;
+        setStep(flow.length - 1);
+        const p = flowPoint(flow[flow.length - 1].at);
+        dot.position.copy(p); dotLight.position.copy(p);
+        btnPlay.classList.remove('on');
+        btnPlay.textContent = '重播';
+      } else {
+        const idx = Math.min(flow.length - 1, Math.floor(flowElapsed / stepDur));
+        const prog = Math.min(1, (flowElapsed - idx * stepDur) / stepDur);
+        setStep(idx);
+        const a = flowPoint(flow[idx].at);
+        const b = flowPoint(flow[Math.min(idx + 1, flow.length - 1)].at);
+        const p = a.clone().lerp(b, idx < flow.length - 1 ? prog : 1);
+        if (idx < flow.length - 1) p.y += Math.sin(Math.PI * prog) * .35;
+        dot.position.copy(p);
+        dotLight.position.copy(p);
+      }
+    } else if (dot.visible && activeStep >= 0 && activeStep < flow.length) {
+      const p = flowPoint(flow[activeStep].at);
+      dot.position.copy(p);
+      dotLight.position.copy(p);
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (factoryRT) mobileTip.classList.toggle('show', innerWidth <= 768);
+});
+</script>
+</body>
+</html>

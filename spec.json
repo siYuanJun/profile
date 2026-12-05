@@ -1,0 +1,380 @@
+{
+  "title": "三个方向，一张能力网",
+  "eyebrow": "PROFILE · 3D 能力网",
+  "subtitle": "六个项目不是一条流水线：它们各自挂在 Skill 工程、Harness 编排、应用落地三条轨上，再合流成一条主线。点节点看它接在哪、做到哪一步。",
+  "form": {
+    "archetype": "network",
+    "rationale": "六个项目彼此没有交接顺序——CortexLab 不产出 Interview Tiger 的输入，也不是一条时间线上的替代关系；它们真正的关系是各自挂在哪条能力轨上：Skill 工程把方法论蒸成可复用技能，Harness 编排把技能排成团队工序，应用落地把工序接到真实场景，三条轨再合流成「工程化生产力」。项目对方向单向依赖、方向之间逐层引用，所以是有向依赖网，不是流水线，也不是矩阵（成熟度只有「已实现」一档，撑不起第二根轴）。",
+    "stepMs": 1500
+  },
+  "about": {
+    "summary": "专注 Skill 工程与 Harness 编排：把方法论蒸馏成技能，把技能排成团队工序，再把工序接到真实场景。",
+    "points": [
+      "三个方向：Skill 工程 / Harness 编排 / 应用落地",
+      "六个项目：每个都能在 GitHub 找到对应仓库",
+      "一条主线：从单次对话助手，到可编排、可治理、可复用的工程化生产力"
+    ]
+  },
+  "contact": {
+    "email": "siyuanjunr@qq.com",
+    "mailto": "mailto:siyuanjunr@qq.com",
+    "github": "https://github.com/siYuanJun"
+  },
+  "nodes": [
+    {
+      "id": "hub-skill",
+      "name": "Skill 工程",
+      "kind": "hub",
+      "size": 0.92,
+      "color": "#00E5FF",
+      "position": {
+        "x": -7.45,
+        "y": -2.91,
+        "z": 0.6
+      },
+      "summary": "把方法论与工作流蒸馏为可复用的 Agent Skills，让经验可沉淀、可调度、可传承。",
+      "items": [
+        "SKILL.md 契约",
+        "元工具",
+        "蒸馏与复用"
+      ]
+    },
+    {
+      "id": "hub-harness",
+      "name": "Harness 编排",
+      "kind": "hub",
+      "size": 0.96,
+      "color": "#FF2D95",
+      "position": {
+        "x": -0.37,
+        "y": 0.27,
+        "z": -0.8
+      },
+      "summary": "为任意项目构建可被 Claude Code 调度的多 Agent 团队，让 AI 从单次对话变为工程化生产力。",
+      "items": [
+        "搭团队",
+        "派任务",
+        "角色契约"
+      ]
+    },
+    {
+      "id": "hub-app",
+      "name": "应用落地",
+      "kind": "hub",
+      "size": 0.92,
+      "color": "#A855F7",
+      "position": {
+        "x": 5.84,
+        "y": 3.14,
+        "z": 0.4
+      },
+      "summary": "面向真实场景的 AI 工具与产品，从面试辅助到数字员工，让能力真正解决具体问题。",
+      "items": [
+        "真实场景",
+        "本地优先",
+        "对外展示"
+      ]
+    },
+    {
+      "id": "mainline",
+      "name": "工程化生产力",
+      "kind": "core",
+      "size": 1.12,
+      "color": "#FFD166",
+      "position": {
+        "x": 1.61,
+        "y": 7.0,
+        "z": -1.4
+      },
+      "summary": "三条轨合流的地方：AI 不再只是单次对话助手，而是可编排、可治理、可复用的生产力。",
+      "items": [
+        "可编排",
+        "可治理",
+        "可复用"
+      ]
+    },
+    {
+      "id": "p-skillflow",
+      "name": "工程可视化",
+      "kind": "node",
+      "color": "#00E5FF",
+      "position": {
+        "x": -8.26,
+        "y": 1.71,
+        "z": 2.2
+      },
+      "summary": "Skill Flow Viz — Skill 工程可视化：把 SKILL.md 的执行脉络翻译成流程图 + 时间轴 + 信息卡。",
+      "role": "作者｜生成器 + 单页",
+      "status": "已实现",
+      "extent": "边界：覆盖 20 个核心 Skill 的单页与一键生成脚本，不含运行期追踪。",
+      "url": "https://github.com/siYuanJun/skill-flow-viz",
+      "sub": "Skill Flow Viz"
+    },
+    {
+      "id": "p-showcase",
+      "name": "作品集索引",
+      "kind": "node",
+      "color": "#00E5FF",
+      "position": {
+        "x": -7.88,
+        "y": -6.97,
+        "z": 1.8
+      },
+      "summary": "Showcase — 工程作品集索引：业务工程 ×4 + 方法论工程 ×5 的统一可视化索引（纯静态 HTML，在线浏览）。",
+      "role": "作者｜索引 + 展台",
+      "status": "已实现",
+      "extent": "边界：纯静态检索与展示，没有服务端搜索与后台。",
+      "url": "https://siyuanjun.github.io/showcase/",
+      "sub": "Showcase"
+    },
+    {
+      "id": "p-harness",
+      "name": "多 Agent 团队",
+      "kind": "node",
+      "color": "#FF2D95",
+      "position": {
+        "x": -0.21,
+        "y": 4.75,
+        "z": 1.4
+      },
+      "summary": "Harness Team System — AI 多 Agent 团队体系：团队搭建方法论 + 搭团队/派任务元工具 + 垂直团队实例。",
+      "role": "作者｜方法论 + 元工具",
+      "status": "已实现",
+      "extent": "边界：两套元工具已落地；垂直团队按项目实例化，不是开箱即用的固定编制。",
+      "url": "https://github.com/siYuanJun/harness-team-system",
+      "sub": "Harness Team System"
+    },
+    {
+      "id": "p-cortex",
+      "name": "数字员工大脑",
+      "kind": "node",
+      "color": "#FF2D95",
+      "position": {
+        "x": 2.01,
+        "y": -1.39,
+        "z": 1.6
+      },
+      "summary": "CortexLab — 数字员工大脑架构实验室：3D 人体隐喻可视化 AgentTeams SDK 架构、大脑适配流程与多宿主接入。",
+      "role": "作者｜架构可视化",
+      "status": "已实现",
+      "extent": "仅有方案：大脑零件库拖拽安装、多宿主接入仍在蓝图里，不是当前能力。",
+      "url": "https://github.com/siYuanJun/cortexlab",
+      "sub": "CortexLab"
+    },
+    {
+      "id": "p-interview",
+      "name": "面试辅助",
+      "kind": "node",
+      "color": "#A855F7",
+      "position": {
+        "x": 6.83,
+        "y": 7.97,
+        "z": -0.4
+      },
+      "summary": "Interview Tiger — 本地化 AI 面试辅助工具：实时录制面试官语音，AI 生成贴合个人背景的回答建议。",
+      "role": "作者｜全栈",
+      "status": "已实现",
+      "extent": "边界：本地 docker-compose 运行，未做公网服务与多租户。",
+      "url": "https://github.com/siYuanJun/interview-tiger",
+      "sub": "Interview Tiger"
+    },
+    {
+      "id": "p-ontology",
+      "name": "本体展示层",
+      "kind": "node",
+      "color": "#A855F7",
+      "position": {
+        "x": 7.17,
+        "y": 6.67,
+        "z": 2.0
+      },
+      "summary": "Ontology Brain Visual — 本体工程师数字员工展示层：Harness 团队 + Skill 工程的对外可视化（Dashboard / KPI / 时间轴）。",
+      "role": "作者｜展示层",
+      "status": "已实现",
+      "extent": "边界：只开发展示层；流水线代码与领域配置保持私有，不在本仓。",
+      "url": "https://github.com/siYuanJun/ontology-brain-visual",
+      "sub": "Ontology Brain Visual"
+    }
+  ],
+  "edges": [
+    {
+      "from": "hub-skill",
+      "to": "hub-harness",
+      "color": "#1C7C8C",
+      "opacity": 0.55
+    },
+    {
+      "from": "hub-harness",
+      "to": "hub-app",
+      "color": "#8C3A63",
+      "opacity": 0.55
+    },
+    {
+      "from": "hub-skill",
+      "to": "p-skillflow",
+      "color": "#2A9DB5",
+      "opacity": 0.34
+    },
+    {
+      "from": "hub-skill",
+      "to": "p-showcase",
+      "color": "#2A9DB5",
+      "opacity": 0.34
+    },
+    {
+      "from": "hub-harness",
+      "to": "p-harness",
+      "color": "#B0346E",
+      "opacity": 0.34
+    },
+    {
+      "from": "hub-harness",
+      "to": "p-cortex",
+      "color": "#B0346E",
+      "opacity": 0.34
+    },
+    {
+      "from": "hub-app",
+      "to": "p-interview",
+      "color": "#6E44B0",
+      "opacity": 0.34
+    },
+    {
+      "from": "hub-app",
+      "to": "p-ontology",
+      "color": "#6E44B0",
+      "opacity": 0.34
+    },
+    {
+      "from": "hub-app",
+      "to": "mainline",
+      "color": "#9C7A2E",
+      "opacity": 0.4
+    },
+    {
+      "from": "hub-harness",
+      "to": "mainline",
+      "color": "#5C4A2A",
+      "opacity": 0.26
+    },
+    {
+      "from": "hub-skill",
+      "to": "mainline",
+      "color": "#2A5C66",
+      "opacity": 0.26
+    }
+  ],
+  "flow": [
+    {
+      "at": "hub-skill",
+      "title": "先把经验蒸成技能",
+      "detail": "方法论拆成 SKILL.md 与元工具，经验变成可调度的资产。",
+      "product": "可复用技能"
+    },
+    {
+      "at": "p-skillflow",
+      "title": "看清每个 Skill 怎么跑",
+      "detail": "把 SKILL.md 的机器指令翻成流程图、时间轴和信息卡。",
+      "product": "单页可视化"
+    },
+    {
+      "at": "hub-harness",
+      "title": "再把技能排成工序",
+      "detail": "搭一支可被 Claude Code 调起的多 Agent 团队，技能各就各位。",
+      "product": "团队契约"
+    },
+    {
+      "at": "p-harness",
+      "title": "搭团队 / 派任务",
+      "detail": "两套元工具：一套搭团队，一套派任务；垂直团队按项目实例化。",
+      "product": "可跑的团队"
+    },
+    {
+      "at": "p-cortex",
+      "title": "看懂大脑怎么接",
+      "detail": "人体隐喻拆开 AgentTeams SDK：器官、适配五步、五层架构。",
+      "product": "架构 3D 视图"
+    },
+    {
+      "at": "hub-app",
+      "title": "接到真实场景",
+      "detail": "技能和团队必须落到具体问题，否则只是方法论。",
+      "product": "可用工具"
+    },
+    {
+      "at": "p-interview",
+      "title": "本地先跑起来",
+      "detail": "实时收音，结合个人背景给出回答建议；本地起服务。",
+      "product": "面试辅助"
+    },
+    {
+      "at": "p-ontology",
+      "title": "对外讲清楚",
+      "detail": "数字员工的展示层：Dashboard、KPI、时间轴，与私有源码分离。",
+      "product": "Dashboard"
+    },
+    {
+      "at": "p-showcase",
+      "title": "最后收成索引",
+      "detail": "业务工程 ×4 + 方法论工程 ×6，纯静态页面，双击就能看。",
+      "product": "作品索引"
+    },
+    {
+      "at": "mainline",
+      "title": "三条轨合流",
+      "detail": "从单次对话助手，到可编排、可治理、可复用的生产力。",
+      "product": "工程化生产力"
+    }
+  ],
+  "skills": [
+    {
+      "name": "AI Agent",
+      "level": "精通"
+    },
+    {
+      "name": "Skill 工程",
+      "level": "精通"
+    },
+    {
+      "name": "Harness 编排",
+      "level": "精通"
+    },
+    {
+      "name": "Claude Code",
+      "level": "精通"
+    },
+    {
+      "name": "Python",
+      "level": "精通"
+    },
+    {
+      "name": "TypeScript",
+      "level": "精通"
+    },
+    {
+      "name": "React",
+      "level": "精通"
+    },
+    {
+      "name": "FastAPI",
+      "level": "精通"
+    },
+    {
+      "name": "LLM / RAG",
+      "level": "精通"
+    },
+    {
+      "name": "Three.js",
+      "level": "精通"
+    },
+    {
+      "name": "Vue",
+      "level": "精通"
+    },
+    {
+      "name": "Git",
+      "level": "精通"
+    }
+  ],
+  "tabTitle": "LUJO · CODE IS JUST THE BEGINNING"
+}
